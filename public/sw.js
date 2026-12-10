@@ -1,4 +1,4 @@
-const CACHE_NAME = "dukapulse-pwa-v6";
+const CACHE_NAME = "dukapulse-pwa-v7";
 const STATIC_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", event => {
