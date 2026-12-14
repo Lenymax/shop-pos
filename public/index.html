@@ -389,7 +389,7 @@ async function initClerk() {
     } else if (!getStoredAuth() || navigator.onLine) {
       showView("loginView");
       if (mountEl && !clerkMounted) {
-        window.Clerk.mountSignIn(mountEl);
+        window.Clerk.mountSignIn(mountEl, { routing: "hash", withSignUp: true });
         clerkMounted = true;
       }
     }
