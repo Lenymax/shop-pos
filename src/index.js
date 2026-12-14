@@ -28,6 +28,7 @@ async function verifyClerkAuth(request, env) {
     return { ok: false, error: "Invalid or expired session token" };
   }
 }
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -48,50 +49,62 @@ export default {
       return json({ ok: true, service: "dukapulse-api" });
     }
 
-    // 1. Upload product photo to Cloudflare R2
-if (url.pathname === "/api/upload" && request.method === "POST") {
-  if (!env.PRODUCT_BUCKET) {
-    return json({ ok: false, error: "PRODUCT_BUCKET R2 binding not configured" }, 500);
-  }
-  try {
-    const form = await request.formData();
-    const file = form.get("image");
-    const rawShop = String(form.get("shopId") || "shop").replace(/[^a-zA-Z0-9_-]/g, "") || "shop";
-    if (!file || typeof file.arrayBuffer !== "function") {
-      return json({ ok: false, error: "No image file provided" }, 400);
+    // 1. Upload product photo to Cloudflare R2 (Clerk protected)
+    if (url.pathname === "/api/upload" && request.method === "POST") {
+      if (!env.PRODUCT_BUCKET) {
+        return json({ ok: false, error: "PRODUCT_BUCKET R2 binding not configured" }, 500);
+      }
+
+      const auth = await verifyClerkAuth(request, env);
+      if (!auth.ok) {
+        return json({ ok: false, error: auth.error, authExpired: true }, 401);
+      }
+
+      try {
+        const form = await request.formData();
+        const file = form.get("image");
+        const safeShop = String(auth.userId || "shop").replace(/[^a-zA-Z0-9_-]/g, "") || "shop";
+        if (!file || typeof file.arrayBuffer !== "function") {
+          return json({ ok: false, error: "No image file provided" }, 400);
+        }
+        const key = `${safeShop}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+        await env.PRODUCT_BUCKET.put(key, await file.arrayBuffer(), {
+          httpMetadata: { contentType: file.type || "image/jpeg" }
+        });
+        return json({ ok: true, url: `/api/img/${key}` });
+      } catch (err) {
+        return json({ ok: false, error: err.message || "Failed to upload image" }, 500);
+      }
     }
-    const key = `${rawShop}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
-    await env.PRODUCT_BUCKET.put(key, await file.arrayBuffer(), {
-      httpMetadata: { contentType: file.type || "image/jpeg" }
-    });
-    return json({ ok: true, url: `/api/img/${key}` });
-  } catch (err) {
-    return json({ ok: false, error: err.message || "Failed to upload image" }, 500);
-  }
-}
 
-// 2. Serve stored product photo from Cloudflare R2
-if (url.pathname.startsWith("/api/img/") && request.method === "GET") {
-  if (!env.PRODUCT_BUCKET) {
-    return new Response("R2 bucket not configured", { status: 500 });
-  }
-  const key = decodeURIComponent(url.pathname.slice("/api/img/".length));
-  if (!key || key.includes("..")) {
-    return new Response("Invalid key", { status: 400 });
-  }
-  const obj = await env.PRODUCT_BUCKET.get(key);
-  if (!obj) {
-    return new Response("Image not found", { status: 404 });
-  }
-  const headers = new Headers();
-  obj.writeHttpMetadata(headers);
-  headers.set("Cache-Control", "public, max-age=86400");
-  return new Response(obj.body, { headers });
-}
+    // 2. Serve stored product photo from Cloudflare R2
+    if (url.pathname.startsWith("/api/img/") && request.method === "GET") {
+      if (!env.PRODUCT_BUCKET) {
+        return new Response("R2 bucket not configured", { status: 500 });
+      }
+      const key = decodeURIComponent(url.pathname.slice("/api/img/".length));
+      if (!key || key.includes("..")) {
+        return new Response("Invalid key", { status: 400 });
+      }
+      const obj = await env.PRODUCT_BUCKET.get(key);
+      if (!obj) {
+        return new Response("Image not found", { status: 404 });
+      }
+      const headers = new Headers();
+      obj.writeHttpMetadata(headers);
+      headers.set("Cache-Control", "public, max-age=86400");
+      return new Response(obj.body, { headers });
+    }
 
+    // 3. Sync shop data & inventory with Neon Postgres (Clerk protected)
     if (url.pathname === "/api/sync" && request.method === "POST") {
       if (!env.DATABASE_URL) {
         return json({ ok: false, error: "DATABASE_URL secret is not configured in Cloudflare" }, 500);
+      }
+
+      const auth = await verifyClerkAuth(request, env);
+      if (!auth.ok) {
+        return json({ ok: false, error: auth.error, authExpired: true }, 401);
       }
 
       const sql = neon(env.DATABASE_URL);
@@ -103,12 +116,8 @@ if (url.pathname.startsWith("/api/img/") && request.method === "GET") {
       }
 
       const action = body.action || "bootstrap";
-      const shopId = String(body.shopId || "").trim().toUpperCase();
+      const shopId = auth.userId;
       const payload = body.payload || {};
-
-      if (!shopId) {
-        return json({ ok: false, error: "shopId is required" }, 400);
-      }
 
       try {
         // Ensure shop row exists on first login/sync so foreign keys never fail
