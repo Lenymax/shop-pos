@@ -15,10 +15,4 @@
     }
   ]
 }
-{
-  // ...
-  "vars": {
-    "CLERK_SECRET_KEY": "sk_test_kU4z5iUFtqrVNJUqTALrPWTuuU6azOhu9i1QzIQ9vq"
-  },
-  // ...
-}
+
