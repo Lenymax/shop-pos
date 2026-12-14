@@ -13,9 +13,7 @@
       "binding": "PRODUCT_BUCKET",
       "bucket_name": "dukapulse-products"
     }
-  ]
-}
-{
+  ],
   "vars": {
     "LOG_LEVEL": "info"
   },
