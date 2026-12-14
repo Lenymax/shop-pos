@@ -139,17 +139,20 @@
     .dp-form label{font-size:13px;font-weight:600}.dp-empty{text-align:center;color:var(--text-muted);padding:30px 10px}
     canvas.dp-canvas{width:100%;height:190px;display:block;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-light)}
   </style>
+  <script
+  async
+  crossorigin="anonymous"
+  data-clerk-publishable-key="pk_test_ZmFtb3VzLWNveW90ZS01NTAwLmNsZXJrLmFjY291bnRzLmRldiQ"
+  src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
+></script>
 </head>
 <body>
 
 <div id="loginView" class="auth-box">
   <h2>🏪 DukaPulse</h2>
-  <p>Sign in with your Shop Username (or ID) and Password</p>
-  <form onsubmit="handleLogin(event)">
-    <div style="margin-bottom:14px;">
-      <label>Username or Shop ID</label>
-      <input type="text" id="loginShopId" placeholder="e.g. kangaru_mart or SHOP-101" autocomplete="username" required>
-    </div>
+  <p>Sign in or create your shop account</p>
+  <div id="clerkSignInMount"></div>
+</div>
     <div style="margin-bottom:16px;">
       <label>Password (Letters, Numbers & Symbols)</label>
       <div class="pw-wrap">
@@ -291,57 +294,70 @@
       else document.getElementById("lockReasonText").textContent = d.error;
     } catch (e) { alert("❌ Network error."); }
   }
-  async function api(body) {
-    const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
-    return res.json();
+async function getClerkToken() {
+  if (window.Clerk && window.Clerk.session) {
+    return await window.Clerk.session.getToken();
   }
-  async function handleLogin(e) {
-    e.preventDefault();
-    const loginIdentifier = document.getElementById("loginShopId").value.trim();
-    const password = document.getElementById("loginPin").value;
-    const errEl = document.getElementById("loginError");
-    const btn = document.getElementById("loginBtn");
+  return "";
+}
 
-    errEl.textContent = "";
-    btn.disabled = true;
-    btn.textContent = "Verifying Account...";
+async function api(body) {
+  const token = await getClerkToken();
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers["Authorization"] = `Bearer ${token}`;
 
-    const existingAuth = getStoredAuth();
-    if (!navigator.onLine && existingAuth &&
-        (existingAuth.shopId.toLowerCase() === loginIdentifier.toLowerCase() ||
-         (existingAuth.username && existingAuth.username.toLowerCase() === loginIdentifier.toLowerCase())) &&
-        await verifyLocal(password, existingAuth.verifier)) {
+  const res = await fetch("/api/sync", {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body)
+  });
+  return res.json();
+}
+
+async function logoutShop() {
+  localStorage.removeItem(STORAGE_KEYS.AUTH);
+  lockedCreds = null;
+  if (window.Clerk && window.Clerk.user) {
+    await window.Clerk.signOut();
+  }
+  showView("loginView");
+  if (window.Clerk) {
+    const mountEl = document.getElementById("clerkSignInMount");
+    if (mountEl) window.Clerk.mountSignIn(mountEl);
+  }
+}
+
+async function initClerk() {
+  const mountEl = document.getElementById("clerkSignInMount");
+  if (!window.Clerk) return;
+  await window.Clerk.load();
+
+  const applyClerkSession = async () => {
+    const user = window.Clerk.user;
+    if (user) {
+      const shopId = user.id;
+      const shopName = user.fullName || user.username || user.primaryEmailAddress?.emailAddress || "DukaPulse Shop";
+      applyShopKeys(shopId);
+      migrateLegacy();
+      localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({
+        shopId,
+        email: user.primaryEmailAddress?.emailAddress || ""
+      }));
+      const meta = store(K.SHOP_META, {});
+      save(K.SHOP_META, { ...meta, shopId, shopName });
       showAppFromLocalCache();
-      btn.disabled = false;
-      btn.textContent = "Unlock POS";
-      return;
+      lockNow();
+      dailyCheck();
+      if (navigator.onLine) syncWithServer();
+    } else if (!getStoredAuth() || navigator.onLine) {
+      showView("loginView");
+      if (mountEl) window.Clerk.mountSignIn(mountEl);
     }
+  };
 
-    try {
-      const data = await api({ action: "bootstrap", shopId: loginIdentifier, pin: password });
-      if (!data.ok) {
-        if (data.locked) {
-          lockedCreds = { shopId: loginIdentifier, pin: password };
-          document.getElementById("lockReasonText").textContent = data.error;
-          showView("lockedView");
-        } else {
-          errEl.textContent = data.error || "Invalid Username/Shop ID or Password.";
-        }
-        return;
-      }
-      await finishLogin(data, loginIdentifier, password);
-    } catch (err) {
-      errEl.textContent = "Network error. Connect to internet for first-time login.";
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Unlock POS";
-    }
-  }
-  function logoutShop() {
-    localStorage.removeItem(STORAGE_KEYS.AUTH);
-    lockedCreds = null;
-    showView("loginView");
-  }
+  await applyClerkSession();
+  window.Clerk.addListener(applyClerkSession);
+}
   function getStoredAuth() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTH)); } catch { return null; } }
   function getCachedInventory() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.INVENTORY)) || []; } catch { return []; } }
   function getOfflineQueue() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.OFFLINE_QUEUE)) || []; } catch { return []; } }
@@ -727,35 +743,69 @@
 
   function setOpt(k, v) { const s = settings(); s[k] = v; save(K.SETTINGS, s); applyTheme(); renderAll(); if (cur) openSub(cur.name, cur.arg); }
 
-  function handleProductImagePick(input) {
-    const file = input.files && input.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      const img = new Image();
-      img.onload = () => {
-        const maxSide = 320;
-        let w = img.width, h = img.height;
-        if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
-        else if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
-        const c = document.createElement("canvas");
-        c.width = w; c.height = h;
-        c.getContext("2d").drawImage(img, 0, 0, w, h);
-        draftProductImg = c.toDataURL("image/jpeg", 0.72);
-        const prev = $("pImgPreview"), clr = $("pImgClear");
-        if (prev) { prev.src = draftProductImg; prev.classList.remove("hidden"); }
-        if (clr) clr.classList.remove("hidden");
-      };
-      img.src = ev.target.result;
+let draftProductBlob = null;
+
+function handleProductImagePick(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const maxSide = 640;
+      let w = img.width, h = img.height;
+      if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+      else if (h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+
+      draftProductImg = c.toDataURL("image/jpeg", 0.78);
+      c.toBlob(blob => {
+        draftProductBlob = blob;
+      }, "image/jpeg", 0.78);
+
+      const prev = $("pImgPreview"), clr = $("pImgClear");
+      if (prev) { prev.src = draftProductImg; prev.classList.remove("hidden"); }
+      if (clr) clr.classList.remove("hidden");
     };
-    reader.readAsDataURL(file);
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  input.value = "";
+}
+function clearProductImage() {
+  draftProductImg = "";
+  draftProductBlob = null;
+  if ($("pCamInput")) $("pCamInput").value = "";
+  if ($("pImgFile")) $("pImgFile").value = "";
+  if ($("pImgPreview")) { $("pImgPreview").src = ""; $("pImgPreview").classList.add("hidden"); }
+  if ($("pImgClear")) $("pImgClear").classList.add("hidden");
+}
+
+async function uploadDraftImageToR2(shopId) {
+  if (!draftProductBlob) {
+    return draftProductImg.startsWith("/api/img/") ? draftProductImg : "";
   }
-  function clearProductImage() {
-    draftProductImg = "";
-    if ($("pImgFile")) $("pImgFile").value = "";
-    if ($("pImgPreview")) { $("pImgPreview").src = ""; $("pImgPreview").classList.add("hidden"); }
-    if ($("pImgClear")) $("pImgClear").classList.add("hidden");
+  const fd = new FormData();
+  fd.append("shopId", shopId);
+  fd.append("image", draftProductBlob, `product-${Date.now()}.jpg`);
+
+  const token = await getClerkToken();
+  const headers = {};
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  const res = await fetch("/api/upload", { method: "POST", headers, body: fd });
+  const data = await res.json();
+  if (!data.ok || !data.url) {
+    throw new Error(data.error || "Failed to upload photo to R2");
   }
+  draftProductBlob = null;
+  draftProductImg = data.url;
+  return data.url;
+}
 
   const sheetBtn = (t, f) => `<button onclick="$('sheet').classList.add('hidden');${f}">${t}</button>`;
   function itemMenu(id) { openSheet(sheetBtn("✏️ Edit", `openSub('product','${id}')`) + sheetBtn("➕ Restock", `restock('${id}')`) + sheetBtn("🗑 Delete", `delProduct('${id}')`)); }
@@ -778,9 +828,16 @@
   }
   const needNet = () => navigator.onLine || (alert("⚠️ Connect to the internet for this action."), false);
 
-  async function saveProduct(e, id) {
-    e.preventDefault(); if (!needNet()) return;
-    const b = $("pSave"); b.disabled = true;
+async function saveProduct(e, id) {
+  e.preventDefault();
+  if (!needNet()) return;
+  const b = $("pSave");
+  b.disabled = true;
+  try {
+    const auth = getStoredAuth();
+    const shopId = (window.Clerk && window.Clerk.user && window.Clerk.user.id) || (auth && auth.shopId) || "";
+    const imageUrl = await uploadDraftImageToR2(shopId);
+
     const p = {
       itemId: id,
       name: $("pName").value,
@@ -789,22 +846,15 @@
       sellPrice: $("pSell").value,
       stock: $("pStock").value,
       reorderLevel: $("pRe").value,
-      image: draftProductImg || ""
+      image: imageUrl
     };
-    try {
-      const res = await call(id ? "edit_product" : "add_product", p);
-      const inv = getCachedInventory();
-      const targetId = id || (res && res.result && (res.result.itemId || res.itemId));
-      const updated = inv.map(it => {
-        if ((targetId && it.itemId === targetId) || (!id && it.name === p.name && it.sellPrice == p.sellPrice)) {
-          return { ...it, image: draftProductImg || "" };
-        }
-        return it;
-      });
-      save(K.INVENTORY, updated);
-      closeSub();
-    } catch (err) { alert("❌ " + err.message); b.disabled = false; }
+    await call(id ? "edit_product" : "add_product", p);
+    closeSub();
+  } catch (err) {
+    alert("❌ " + err.message);
+    b.disabled = false;
   }
+}
 
   async function restock(id) {
     const i = getCachedInventory().find(x => x.itemId === id), n = Number(prompt(`Add how many units of "${i.name}"?`));
@@ -1545,13 +1595,22 @@
   window.addEventListener("offline", updateNetworkUI);
   window.addEventListener("resize", () => { drawCashflowBarGraph(); if (cur && cur.name === "reports") drawReportsChart(); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-  document.addEventListener("DOMContentLoaded", () => {
-    applyTheme(); document.documentElement.lang = settings().lang || "en";
-    const a = getStoredAuth();
-    if (a && a.shopId && (a.token || a.pin)) { showAppFromLocalCache(); lockNow(); dailyCheck(); if (navigator.onLine) migrateLegacyAuth().then(syncWithServer); }
-    else showView("loginView");
-    startI18n();
-  });
+document.addEventListener("DOMContentLoaded", async () => {
+  applyTheme();
+  document.documentElement.lang = settings().lang || "en";
+  const a = getStoredAuth();
+  if (a && a.shopId && !navigator.onLine) {
+    applyShopKeys(a.shopId);
+    migrateLegacy();
+    showAppFromLocalCache();
+    lockNow();
+    dailyCheck();
+  } else {
+    showView("loginView");
+  }
+  await initClerk();
+  startI18n();
+});
 </script>
 </body>
 </html>
