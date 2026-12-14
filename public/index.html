@@ -1154,10 +1154,15 @@
       return `<form class="dp-form" onsubmit="saveProduct(event,'${id || ""}')">
       <label>Product Name</label><input id="pName" class="dp-in" required value="${esc(i.name || "")}">
       <label>Category</label><select id="pCat" class="dp-in">${cats().map(c => `<option ${c === i.category ? "selected" : ""}>${esc(c)}</option>`).join("")}</select>
-      <label>Product Image (Optional)</label>
-      <input id="pImgFile" type="file" accept="image/*" class="dp-in" onchange="handleProductImagePick(this)">
-      <img id="pImgPreview" class="dp-thumb-lg ${draftProductImg ? "" : "hidden"}" src="${esc(draftProductImg)}" alt="Preview">
-      <button type="button" id="pImgClear" class="btn-sm btn-sm-red ${draftProductImg ? "" : "hidden"}" onclick="clearProductImage()">Remove Image</button>
+<label>Product Photo</label>
+<div style="display:flex; gap:8px; margin:4px 0 10px;">
+  <button type="button" class="dp-chip" onclick="$('pCamInput').click()">📷 Take Photo</button>
+  <button type="button" class="dp-chip" onclick="$('pImgFile').click()">🖼 Choose File</button>
+</div>
+<input id="pCamInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleProductImagePick(this)">
+<input id="pImgFile" type="file" accept="image/*" class="hidden" onchange="handleProductImagePick(this)">
+<img id="pImgPreview" class="dp-thumb-lg ${draftProductImg ? "" : "hidden"}" src="${esc(draftProductImg)}" alt="Preview">
+<button type="button" id="pImgClear" class="btn-sm btn-sm-red ${draftProductImg ? "" : "hidden"}" onclick="clearProductImage()">Remove Photo</button>
       <div class="dp-2"><div><label>Cost Price</label><input id="pBuy" type="number" step="any" min="0" class="dp-in" value="${i.buyPrice ?? ""}"></div>
       <div><label>Selling Price</label><input id="pSell" type="number" step="any" min="0" required class="dp-in" value="${i.sellPrice ?? ""}"></div></div>
       <div class="dp-2"><div><label>Stock Quantity</label><input id="pStock" type="number" step="any" min="0" class="dp-in" value="${i.stock ?? 0}"></div>
