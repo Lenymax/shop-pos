@@ -15,4 +15,11 @@
     }
   ]
 }
-
+{
+  "vars": {
+    "LOG_LEVEL": "info"
+  },
+  "secrets": {
+    "required": ["DATABASE_URL", "CLERK_SECRET_KEY"]
+  }
+}
