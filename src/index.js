@@ -1,23 +1,203 @@
 import { neon } from "@neondatabase/serverless";
 
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  });
+}
+
+function todayStr() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
     if (url.pathname === "/api/health") {
-      return Response.json({ ok: true, service: "dukapulse-api" });
+      return json({ ok: true, service: "dukapulse-api" });
     }
 
     if (url.pathname === "/api/sync" && request.method === "POST") {
       if (!env.DATABASE_URL) {
-        return Response.json({ ok: false, error: "DATABASE_URL not configured" }, { status: 500 });
+        return json({ ok: false, error: "DATABASE_URL secret is not configured in Cloudflare" }, 500);
       }
-      const sql = neon(env.DATABASE_URL);
-      const body = await request.json();
 
-      // Example check query against Neon Postgres
-      const rows = await sql`SELECT NOW() AS server_time`;
-      return Response.json({ ok: true, action: body.action || "ping", serverTime: rows[0].server_time });
+      const sql = neon(env.DATABASE_URL);
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ ok: false, error: "Invalid JSON body" }, 400);
+      }
+
+      const action = body.action || "bootstrap";
+      const shopId = String(body.shopId || "").trim().toUpperCase();
+      const payload = body.payload || {};
+
+      if (!shopId) {
+        return json({ ok: false, error: "shopId is required" }, 400);
+      }
+
+      try {
+        // Ensure shop row exists on first login/sync so foreign keys never fail
+        await sql`
+          INSERT INTO shops (id, shop_name, currency, expiry_date)
+          VALUES (${shopId}, ${shopId}, 'KSh', '2027-12-31')
+          ON CONFLICT (id) DO NOTHING
+        `;
+
+        if (action === "add_product") {
+          const itemId = "ITM-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 5).toUpperCase();
+          await sql`
+            INSERT INTO inventory (item_id, shop_id, name, category, buy_price, sell_price, stock, reorder_level, image_url)
+            VALUES (
+              ${itemId},
+              ${shopId},
+              ${String(payload.name || "").trim()},
+              ${String(payload.category || "General").trim()},
+              ${Number(payload.buyPrice || 0)},
+              ${Number(payload.sellPrice || 0)},
+              ${Number(payload.stock || 0)},
+              ${Number(payload.reorderLevel ?? 10)},
+              ${String(payload.image || "")}
+            )
+          `;
+        } else if (action === "edit_product") {
+          await sql`
+            UPDATE inventory
+            SET
+              name = ${String(payload.name || "").trim()},
+              category = ${String(payload.category || "General").trim()},
+              buy_price = ${Number(payload.buyPrice || 0)},
+              sell_price = ${Number(payload.sellPrice || 0)},
+              stock = ${Number(payload.stock || 0)},
+              reorder_level = ${Number(payload.reorderLevel ?? 10)},
+              image_url = ${String(payload.image || "")},
+              updated_at = NOW()
+            WHERE item_id = ${String(payload.itemId || "")} AND shop_id = ${shopId}
+          `;
+        } else if (action === "restock_product") {
+          await sql`
+            UPDATE inventory
+            SET stock = stock + ${Number(payload.addQty || 0)}, updated_at = NOW()
+            WHERE item_id = ${String(payload.itemId || "")} AND shop_id = ${shopId}
+          `;
+        } else if (action === "delete_product") {
+          await sql`
+            DELETE FROM inventory
+            WHERE item_id = ${String(payload.itemId || "")} AND shop_id = ${shopId}
+          `;
+        } else if (action === "sync_sales") {
+          const receipts = Array.isArray(payload.receipts) ? payload.receipts : [];
+          for (const r of receipts) {
+            const items = Array.isArray(r.items) ? r.items : [];
+            await sql`
+              INSERT INTO receipts (
+                receipt_id, shop_id, sale_date, sale_time, payment_mode,
+                discount, customer_name, customer_phone, items
+              )
+              VALUES (
+                ${String(r.receiptId)},
+                ${shopId},
+                ${String(r.date || todayStr())},
+                ${String(r.time || "00:00:00")},
+                ${String(r.paymentMode || "Cash")},
+                ${Number(r.discount || 0)},
+                ${String(r.customer || "")},
+                ${String(r.customerPhone || "")},
+                ${JSON.stringify(items)}
+              )
+              ON CONFLICT (receipt_id) DO NOTHING
+            `;
+
+            for (const line of items) {
+              const qty = Number(line.qty || 0);
+              if (line.itemId && qty > 0) {
+                await sql`
+                  UPDATE inventory
+                  SET stock = GREATEST(0, stock - ${qty}), updated_at = NOW()
+                  WHERE item_id = ${String(line.itemId)} AND shop_id = ${shopId}
+                `;
+              }
+            }
+          }
+        }
+
+        // Fetch shop metadata and latest inventory
+        const [shopRow] = await sql`
+          SELECT id, shop_name, currency, expiry_date
+          FROM shops
+          WHERE id = ${shopId}
+        `;
+
+        const invRows = await sql`
+          SELECT item_id, name, category, buy_price, sell_price, stock, reorder_level, image_url
+          FROM inventory
+          WHERE shop_id = ${shopId}
+          ORDER BY name ASC
+        `;
+
+        const inventory = invRows.map(row => {
+          const stock = Number(row.stock || 0);
+          const reorderLevel = Number(row.reorder_level ?? 10);
+          return {
+            itemId: row.item_id,
+            name: row.name,
+            category: row.category || "General",
+            buyPrice: Number(row.buy_price || 0),
+            sellPrice: Number(row.sell_price || 0),
+            stock,
+            reorderLevel,
+            status: stock <= reorderLevel ? "LOW STOCK" : "IN STOCK",
+            image: row.image_url || ""
+          };
+        });
+
+        // Compute today's revenue & profit from receipts
+        const tDate = todayStr();
+        const todaySales = await sql`
+          SELECT payment_mode, items
+          FROM receipts
+          WHERE shop_id = ${shopId} AND sale_date = ${tDate}
+        `;
+
+        let revenue = 0;
+        let profit = 0;
+        for (const r of todaySales) {
+          if (r.payment_mode === "Debt") continue;
+          const items = Array.isArray(r.items) ? r.items : JSON.parse(r.items || "[]");
+          for (const it of items) {
+            const q = Number(it.qty || 0);
+            const sp = Number(it.sellPrice || 0);
+            const bp = Number(it.buyPrice || 0);
+            revenue += q * sp;
+            profit += (sp - bp) * q;
+          }
+        }
+
+        return json({
+          ok: true,
+          shop: {
+            shopId: shopRow ? shopRow.id : shopId,
+            shopName: shopRow ? shopRow.shop_name : shopId,
+            currency: shopRow ? shopRow.currency : "KSh",
+            expiryDate: shopRow && shopRow.expiry_date ? String(shopRow.expiry_date).slice(0, 10) : "2027-12-31"
+          },
+          inventory,
+          dailyStats: {
+            date: tDate,
+            revenue: Math.round(revenue * 100) / 100,
+            profit: Math.round(profit * 100) / 100,
+            count: todaySales.length,
+            byPayment: {}
+          }
+        });
+      } catch (err) {
+        return json({ ok: false, error: err.message || "Database query failed" }, 500);
+      }
     }
 
     return new Response("Not found", { status: 404 });
