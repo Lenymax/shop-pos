@@ -152,6 +152,7 @@
   <h2>🏪 DukaPulse</h2>
   <p>Sign in or create your shop account</p>
   <div id="clerkSignInMount"></div>
+  <p id="clerkStatusMsg" style="color:#ef4444;font-size:12px;margin-top:10px;text-align:center;"></p>
 </div>
     <div style="margin-bottom:16px;">
       <label>Password (Letters, Numbers & Symbols)</label>
@@ -327,14 +328,50 @@ async function logoutShop() {
   }
 }
 
+let clerkMounted = false;
+
+async function waitForClerkScript(timeoutMs = 8000) {
+  if (window.Clerk) return true;
+  const scriptEl = document.getElementById("clerk-js");
+  await new Promise(resolve => {
+    if (scriptEl) {
+      scriptEl.addEventListener("load", resolve, { once: true });
+      scriptEl.addEventListener("error", resolve, { once: true });
+    }
+    setTimeout(resolve, timeoutMs);
+  });
+  return Boolean(window.Clerk);
+}
+
 async function initClerk() {
   const mountEl = document.getElementById("clerkSignInMount");
-  if (!window.Clerk) return;
-  await window.Clerk.load();
+  const statusEl = document.getElementById("clerkStatusMsg");
+  const scriptEl = document.getElementById("clerk-js");
+  const pubKey = scriptEl ? scriptEl.getAttribute("data-clerk-publishable-key") : "";
 
-  const applyClerkSession = async () => {
+  if (!pubKey || pubKey.includes("YOUR_")) {
+    if (statusEl) statusEl.textContent = "Missing Clerk Publishable Key in index.html.";
+    return;
+  }
+
+  const loaded = await waitForClerkScript();
+  if (!loaded || !window.Clerk) {
+    if (statusEl) statusEl.textContent = "Could not load Clerk sign-in widget. Check internet/ad-blocker.";
+    return;
+  }
+
+  try {
+    await window.Clerk.load();
+  } catch (err) {
+    if (statusEl) statusEl.textContent = "Clerk init error: " + (err.message || err);
+    return;
+  }
+
+  const syncSessionState = async () => {
     const user = window.Clerk.user;
     if (user) {
+      clerkMounted = false;
+      if (statusEl) statusEl.textContent = "";
       const shopId = user.id;
       const shopName = user.fullName || user.username || user.primaryEmailAddress?.emailAddress || "DukaPulse Shop";
       applyShopKeys(shopId);
@@ -351,12 +388,15 @@ async function initClerk() {
       if (navigator.onLine) syncWithServer();
     } else if (!getStoredAuth() || navigator.onLine) {
       showView("loginView");
-      if (mountEl) window.Clerk.mountSignIn(mountEl);
+      if (mountEl && !clerkMounted) {
+        window.Clerk.mountSignIn(mountEl);
+        clerkMounted = true;
+      }
     }
   };
 
-  await applyClerkSession();
-  window.Clerk.addListener(applyClerkSession);
+  await syncSessionState();
+  window.Clerk.addListener(syncSessionState);
 }
   function getStoredAuth() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTH)); } catch { return null; } }
   function getCachedInventory() { try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.INVENTORY)) || []; } catch { return []; } }
