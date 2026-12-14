@@ -1,5 +1,33 @@
 import { neon } from "@neondatabase/serverless";
+import { verifyToken } from "@clerk/backend";
 
+const ALLOWED_ORIGINS = [
+  "https://shop-pos.mwaniki-lenymax.workers.dev",
+  "http://localhost:8787",
+  "http://localhost:5173"
+];
+
+async function verifyClerkAuth(request, env) {
+  if (!env.CLERK_SECRET_KEY) {
+    return { ok: false, error: "CLERK_SECRET_KEY secret is not configured" };
+  }
+
+  const authHeader = request.headers.get("Authorization") || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token) {
+    return { ok: false, error: "Missing session token" };
+  }
+
+  try {
+    const claims = await verifyToken(token, {
+      secretKey: env.CLERK_SECRET_KEY,
+      authorizedParties: ALLOWED_ORIGINS
+    });
+    return { ok: true, userId: claims.sub, claims };
+  } catch (err) {
+    return { ok: false, error: "Invalid or expired session token" };
+  }
+}
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
