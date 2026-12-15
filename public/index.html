@@ -41,10 +41,17 @@
       --accent-soft-text: #93c5fd;
     }
 
-    body[data-theme="emerald"] { --accent: #059669; --accent-hover: #047857; --accent-soft: #d1fae5; --accent-soft-text: #065f46; }
-    body[data-theme="purple"]  { --accent: #7c3aed; --accent-hover: #6d28d9; --accent-soft: #ede9fe; --accent-soft-text: #5b21b6; }
-    body[data-theme="amber"]   { --accent: #d97706; --accent-hover: #b45309; --accent-soft: #fef3c7; --accent-soft-text: #92400e; }
-    body[data-theme="crimson"] { --accent: #dc2626; --accent-hover: #b91c1c; --accent-soft: #fee2e2; --accent-soft-text: #991b1b; }
+    body[data-theme="emerald"] { --bg-body: #ecfdf5; --bg-card: #ffffff; --bg-subtle: #f0fdf4; --bg-tabs: #d1fae5; --text-main: #064e3b; --text-muted: #4b7566; --border-color: #a7f3d0; --border-light: #bbf7d0; --header-bg: #064e3b; --accent: #059669; --accent-hover: #047857; --accent-soft: #d1fae5; --accent-soft-text: #065f46; }
+    body[data-theme="purple"]  { --bg-body: #f5f3ff; --bg-card: #ffffff; --bg-subtle: #faf5ff; --bg-tabs: #ede9fe; --text-main: #2e1065; --text-muted: #74658e; --border-color: #c4b5fd; --border-light: #ddd6fe; --header-bg: #2e1065; --accent: #7c3aed; --accent-hover: #6d28d9; --accent-soft: #ede9fe; --accent-soft-text: #5b21b6; }
+    body[data-theme="amber"]   { --bg-body: #fffbeb; --bg-card: #ffffff; --bg-subtle: #fefce8; --bg-tabs: #fef3c7; --text-main: #451a03; --text-muted: #806b4f; --border-color: #fcd34d; --border-light: #fde68a; --header-bg: #451a03; --accent: #d97706; --accent-hover: #b45309; --accent-soft: #fef3c7; --accent-soft-text: #92400e; }
+    body[data-theme="crimson"] { --bg-body: #fff1f2; --bg-card: #ffffff; --bg-subtle: #fff7f7; --bg-tabs: #fee2e2; --text-main: #4c0519; --text-muted: #82606a; --border-color: #fda4af; --border-light: #fecdd3; --header-bg: #4c0519; --accent: #dc2626; --accent-hover: #b91c1c; --accent-soft: #fee2e2; --accent-soft-text: #991b1b; }
+    body[data-theme="ocean"] { --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: #dbeafe; --accent-soft-text: #1e40af; }
+    body.dark-mode[data-theme] { --bg-body: #090d16; --bg-card: #111827; --bg-subtle: #1f2937; --bg-tabs: #1e293b; --text-main: #f8fafc; --text-muted: #94a3b8; --border-color: #334155; --border-light: #1e293b; --header-bg: #030712; }
+    body.dark-mode[data-theme="emerald"] { --accent-soft: rgba(16, 185, 129, .2); --accent-soft-text: #6ee7b7; }
+    body.dark-mode[data-theme="purple"] { --accent-soft: rgba(139, 92, 246, .2); --accent-soft-text: #c4b5fd; }
+    body.dark-mode[data-theme="amber"] { --accent-soft: rgba(245, 158, 11, .2); --accent-soft-text: #fcd34d; }
+    body.dark-mode[data-theme="crimson"] { --accent-soft: rgba(239, 68, 68, .2); --accent-soft-text: #fca5a5; }
+    body.dark-mode[data-theme="ocean"] { --accent-soft: rgba(59, 130, 246, .2); --accent-soft-text: #93c5fd; }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
     body { background: var(--bg-body); padding: 12px; color: var(--text-main); transition: background 0.2s, color 0.2s; }
@@ -155,7 +162,7 @@
     .dp-in{width:100%;padding:12px;border:1px solid var(--border-color);border-radius:10px;background:var(--bg-card);color:var(--text-main);font-size:15px;margin:4px 0 10px}
     .dp-chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
     .dp-chip{border:1px solid var(--border-color);background:transparent;color:var(--text-main);border-radius:10px;padding:8px 12px;font-weight:600;cursor:pointer;font-size:13px}
-    .dp-chip.on{background:#ff5722;border-color:#ff5722;color:#fff}
+    .dp-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
     .dp-btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
     .dp-btn:disabled{opacity:.5}.dp-btn.alt{background:transparent;color:var(--accent);border:1px solid var(--accent);margin-bottom:10px}
     .dp-btn.red{background:#dc2626}.dp-btn.green{background:#059669}
@@ -181,6 +188,16 @@
     .dp-form label{font-size:13px;font-weight:600}.dp-empty{text-align:center;color:var(--text-muted);padding:30px 10px}
     canvas.dp-canvas{width:100%;height:190px;display:block;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-light)}
     .home-layout,.sales-layout{display:grid;gap:18px}
+    .home-brand{display:flex;align-items:center;gap:14px;padding:14px;margin-bottom:14px;background:var(--bg-card);border:1px solid var(--border-light);border-radius:14px}
+    .home-brand-logo{width:58px;height:58px;object-fit:cover;border-radius:14px;flex-shrink:0}
+    .home-brand-copy{min-width:0;flex:1}
+    .home-brand-copy b{display:block;font-size:17px;overflow-wrap:anywhere}
+    .home-brand-copy small{display:block;margin-top:3px;color:var(--text-muted)}
+    .home-brand-edit{border:1px solid var(--border-color);border-radius:9px;padding:8px 10px;background:var(--bg-subtle);color:var(--text-main);font-weight:700;cursor:pointer}
+    .advisor-fab{position:fixed;right:16px;bottom:78px;z-index:35;display:flex;align-items:center;gap:8px;padding:12px 16px;border:0;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;font-weight:800;box-shadow:0 6px 20px rgba(15,23,42,.25);cursor:pointer}
+    .advisor-fab:hover{background:var(--accent-hover)}
+    .advisor-fab[hidden]{display:none}
+    .logo-preview{width:76px;height:76px;object-fit:cover;border-radius:16px;border:1px solid var(--border-color);background:var(--bg-subtle)}
     .home-column,.sales-column{min-width:0}
     .home-column>.dp-card:last-child{margin-bottom:0}
     .sales-actions{display:grid;align-content:start;gap:10px}
@@ -258,6 +275,7 @@
       .dp-subpage>.dp-hdr{padding-left:24px}
       .dp-subbody{max-width:1200px;margin:0 auto;padding:24px 32px 48px}
       .dp-subbody .dp-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .advisor-fab{right:28px;bottom:28px}
     }
     @media(max-width:650px){
       body:not(.dark-mode) .dp-card,
@@ -363,6 +381,7 @@
   <button data-t="inv" onclick="setTab('inv')"><i>📦</i>Inventory</button>
   <button data-t="set" onclick="setTab('set')"><i>⚙</i>Settings</button>
  </nav>
+  <button class="advisor-fab" type="button" aria-label="Ask the business advisor" onclick="openSub('advisor')">🤖 <span>Ask advisor</span></button>
  <div id="sub" class="dp-subpage hidden"><header class="dp-hdr"><button class="dp-icon" onclick="closeSub()">←</button><h1 id="subTitle"></h1><span style="width:40px"></span></header><div id="subBody" class="dp-subbody"></div></div>
  <div id="sheet" class="dp-sheet hidden" onclick="if(event.target===this)this.classList.add('hidden')"><div id="sheetBody"></div></div>
 </div>
@@ -724,13 +743,24 @@ async function initClerk() {
   K.DEBTS = "pos_debts"; K.CASHFLOW = "pos_cashflow"; K.EXPENSES = "pos_expenses";
 
   let cart = {}, discountSpec = null, pendingSale = null, cur = null, lowOnly = false, rp = "today", showAllProducts = false;
-  let draftProductImg = "";
+  let draftProductImg = "", draftShopLogo = "";
   let isSyncing = false, lastSyncAt = 0, activeMpesaCheckoutId = null, mpesaPollTimer = null;
 
   const $ = id => document.getElementById(id);
   const store = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
   const save = (k, v) => localStorage.setItem(k, JSON.stringify(v));
-  const settings = () => ({ currency: "KSh", theme: "system", track: true, ...store(K.SETTINGS, {}) });
+  const settings = () => ({ currency: "KSh", theme: "system", colorTheme: "ocean", track: true, ...store(K.SETTINGS, {}) });
+  const LOGO_COLORS = { ocean: "#2563eb", emerald: "#059669", purple: "#7c3aed", amber: "#d97706", crimson: "#dc2626" };
+  const LOGO_MARKS = { monogram: "", spark: "✦", leaf: "◆", basket: "▦" };
+  function buildShopLogo(shopName, mark = "monogram", color = "emerald") {
+    const initials = String(shopName || "DukaPulse").trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase() || "D";
+    const glyph = LOGO_MARKS[mark] ?? "";
+    const fill = LOGO_COLORS[color] || LOGO_COLORS.emerald;
+    const label = glyph || initials;
+    const sublabel = glyph ? initials : "";
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="${fill}"/><circle cx="48" cy="43" r="31" fill="#ffffff" fill-opacity=".16"/><text x="48" y="${glyph ? "53" : "57"}" text-anchor="middle" font-family="system-ui,sans-serif" font-size="${glyph ? "36" : "34"}" font-weight="800" fill="#ffffff">${esc(label)}</text>${sublabel ? `<text x="48" y="76" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" fill="#ffffff">${esc(sublabel)}</text>` : ""}</svg>`;
+    return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  }
   const money = n => settings().currency + " " + (Number(n) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const r2 = x => Math.round(x * 100) / 100;
   const isLow = i => i.stock <= i.reorderLevel;
@@ -809,8 +839,9 @@ async function initClerk() {
   };
 
   function applyTheme() {
-    const t = settings().theme;
+    const s = settings(), t = s.theme;
     document.body.classList.toggle("dark-mode", t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
+    document.body.dataset.theme = Object.hasOwn(LOGO_COLORS, s.colorTheme) ? s.colorTheme : "ocean";
   }
   function showView(id) { ["loginView", "lockedView", "appView"].forEach(v => $(v).classList.toggle("hidden", v !== id)); document.body.classList.toggle("auth-view", id === "loginView"); window.scrollTo(0, 0); }
   function showAppFromLocalCache() { applyTheme(); showView("appView"); renderAll(); }
@@ -926,6 +957,7 @@ async function initClerk() {
   }
 
   function renderHome() {
+    const meta = store(K.SHOP_META, {}), shopExtra = store(K.SHOP_EXTRA, {});
     const inv = getCachedInventory(), tr = todayReceipts(), st = store(K.DAILY_STATS, {});
     const local = tr.filter(r => r.paymentMode !== "Debt").reduce((s, r) => s + rSum(r), 0);
     const rev = st.date === localDate() ? Math.max(Number(st.revenue) || 0, local) : local;
@@ -936,7 +968,9 @@ async function initClerk() {
     const series = getDailyNetIncomeSeries(7);
     const todayNet = (series[series.length - 1] || { net: 0 }).net;
 
-    $("pgHome").innerHTML = backupBanner() +
+    $("pgHome").innerHTML =
+      `<div class="home-brand"><img class="home-brand-logo" src="${esc(shopExtra.logoData || buildShopLogo(meta.shopName, shopExtra.logoMark, shopExtra.logoColor))}" alt="${esc((meta.shopName || "DukaPulse") + " logo")}"><div class="home-brand-copy"><b>${esc(meta.shopName || "Your business")}</b><small>${esc(meta.appUsername ? "@" + meta.appUsername : "Your business at a glance")}</small></div><button class="home-brand-edit" onclick="openSub('shop')">Edit profile</button></div>` +
+      backupBanner() +
       (overdueDebts.length ? `<div class="dp-banner" onclick="openSub('debts')"><div><b>⏰ ${overdueDebts.length} Debt${overdueDebts.length === 1 ? "" : "s"} Unpaid 1+ Week</b><div class="dp-small">Tap to send payment reminders</div></div><span>🔔</span></div>` : "") +
       `<div class="home-layout"><section class="home-column">
       <div class="dp-card"><b>Quick Actions</b><div class="dp-qa">
@@ -1588,11 +1622,14 @@ async function saveProduct(e, id) {
       return `<div class="dp-item" onclick="openSub('customer',${n})"><div><b>${esc(c.name)}</b><small>${esc(c.phone || "")} · ${s.length} purchase${s.length === 1 ? "" : "s"} · ${money(tot)}${owed > 0 ? ` · <span style="color:#dc2626">Owes ${money(owed)}</span>` : ""}</small></div><button class="dp-icon" style="color:#dc2626" onclick="event.stopPropagation();delCust(${n})">🗑</button></div>`;
     }).join("") || `<div class="dp-empty">No customers yet</div>`),
 
-    shop: () => { const m = store(K.SHOP_META, {}), x = store(K.SHOP_EXTRA, {}); return `<form class="dp-form" onsubmit="saveShop(event)">
+    shop: () => { const m = store(K.SHOP_META, {}), x = store(K.SHOP_EXTRA, {}); draftShopLogo = x.logoData || buildShopLogo(m.shopName, x.logoMark, x.logoColor); return `<form class="dp-form" onsubmit="saveShop(event)">
       <div class="dp-card"><b>🏪 Your shop identity</b><p class="dp-small" style="margin:6px 0 14px">Choose how your business appears in DukaPulse. Your app username is a unique shop handle, separate from your sign-in details.</p>
       <label for="sShopName">Shop Name</label><input id="sShopName" class="dp-in" value="${esc(m.shopName || "")}" maxlength="80" autocomplete="organization" required>
       <label for="sUsername">App Username</label><input id="sUsername" class="dp-in" value="${esc(m.appUsername || "")}" minlength="3" maxlength="30" pattern="[a-zA-Z0-9][a-zA-Z0-9_-]{2,29}" autocapitalize="none" autocomplete="off" placeholder="e.g. kangaru_mart" required>
-      <p class="dp-small" style="color:var(--text-muted);margin-top:-4px">3–30 characters; letters, numbers, underscores, and hyphens. Usernames are unique.</p></div>
+      <p class="dp-small" style="color:var(--text-muted);margin-top:-4px">3–30 characters; letters, numbers, underscores, and hyphens. Usernames are unique.</p>
+      <div style="display:flex;align-items:center;gap:14px;margin-top:16px"><img id="shopLogoPreview" class="logo-preview" src="${esc(draftShopLogo)}" alt="Generated shop logo preview"><div style="flex:1"><b>Business logo generator</b><p class="dp-small" style="margin:4px 0 10px">Create a logo from your shop initials and a color style. It is saved on this device.</p></div></div>
+      <div class="dp-2" style="margin-top:12px"><div><label for="shopLogoMark">Logo mark</label><select id="shopLogoMark" class="dp-in" onchange="previewShopLogo()"><option value="monogram" ${!x.logoMark || x.logoMark === "monogram" ? "selected" : ""}>Shop initials</option><option value="spark" ${x.logoMark === "spark" ? "selected" : ""}>Spark</option><option value="leaf" ${x.logoMark === "leaf" ? "selected" : ""}>Diamond</option><option value="basket" ${x.logoMark === "basket" ? "selected" : ""}>Market grid</option></select></div><div><label for="shopLogoColor">Logo color</label><select id="shopLogoColor" class="dp-in" onchange="previewShopLogo()">${Object.entries(LOGO_COLORS).map(([key, color]) => `<option value="${key}" ${((x.logoColor || "emerald") === key) ? "selected" : ""}>${key[0].toUpperCase() + key.slice(1)}</option>`).join("")}</select></div></div>
+      <button type="button" class="dp-btn alt" onclick="previewShopLogo()">Generate logo preview</button></div>
       <div class="dp-card"><b>Contact details</b><p class="dp-small" style="margin:6px 0 14px">Optional details to help identify your shop.</p>
       <label for="sOwner">Owner Name</label><input id="sOwner" class="dp-in" value="${esc(x.owner || "")}" autocomplete="name"><label for="sPhone">Phone Number</label><input id="sPhone" class="dp-in" value="${esc(x.phone || "")}" autocomplete="tel"><label for="sAddr">Address</label><input id="sAddr" class="dp-in" value="${esc(x.addr || "")}" autocomplete="street-address"></div>
       <button id="saveShopBtn" class="dp-btn">✓ Save Shop Profile</button><p id="shopProfileStatus" class="dp-small" role="status" style="color:var(--text-muted);margin-top:10px"></p></form>`; },
@@ -1633,7 +1670,11 @@ async function saveProduct(e, id) {
     bulk: () => `<div class="dp-card"><p class="dp-small">Download the sample CSV, fill in your products, then upload it. Products with the same name are updated.</p><br><button class="dp-btn alt" onclick="dl('dukapulse-products-sample.csv','name,category,buyPrice,sellPrice,stock,reorderLevel\\nWheat Flour 2kg,Foodstuffs,100,130,50,10\\n','text/csv')">⬇ Download Sample CSV</button>
       <input id="bulkFile" type="file" accept=".csv" class="dp-in"><button class="dp-btn" onclick="bulkUpload()">⬆ Upload CSV File</button></div>`,
     currency: () => ["KSh", "UGX", "TZS", "RWF", "USD", "EUR", "GBP", "ZAR", "NGN"].map(c => `<div class="dp-item" onclick="setOpt('currency','${c}')"><b>${c}</b>${settings().currency === c ? "✔" : ""}</div>`).join(""),
-    theme: () => [["light", "☀️ Light"], ["dark", "🌙 Dark"], ["system", "⚙️ System Default"]].map(([k, l]) => `<div class="dp-item" onclick="setOpt('theme','${k}')"><b>${l}</b>${settings().theme === k ? "✔" : ""}</div>`).join("")
+    theme: () => {
+      const s = settings(), palettes = [["ocean", "Ocean", "#2563eb"], ["emerald", "Emerald", "#059669"], ["purple", "Purple", "#7c3aed"], ["amber", "Amber", "#d97706"], ["crimson", "Crimson", "#dc2626"]];
+      return `<div class="dp-card"><b>Appearance</b><p class="dp-small" style="margin:5px 0 8px">Choose light or dark mode, or follow your device setting.</p>${[["light", "☀️ Light"], ["dark", "🌙 Dark"], ["system", "⚙️ System Default"]].map(([key, label]) => `<button type="button" class="dp-item" style="width:100%;text-align:left" aria-pressed="${s.theme === key}" onclick="setOpt('theme','${key}')"><b>${label}</b><span>${s.theme === key ? "✓ Selected" : ""}</span></button>`).join("")}</div>
+        <div class="dp-card"><b>Color palette</b><p class="dp-small" style="margin:5px 0 8px">Choose a complete color style for your shop workspace.</p>${palettes.map(([key, label, color]) => `<button type="button" class="dp-item" style="width:100%;text-align:left;border-left:6px solid ${color};padding-left:12px" aria-pressed="${s.colorTheme === key}" onclick="setOpt('colorTheme','${key}')"><b>${label}</b><span>${s.colorTheme === key ? "✓ Selected" : ""}</span></button>`).join("")}</div>`;
+    }
   };
 
   function addCat() { const n = (prompt("Category name?") || "").trim(); if (!n) return; const c = store(K.CATS, []); if (!cats().includes(n)) c.push(n); save(K.CATS, c); openSub("categories"); }
@@ -1646,12 +1687,14 @@ async function saveProduct(e, id) {
     const shopName = $("sShopName").value.trim(), username = $("sUsername").value.trim().toLowerCase();
     if (!shopName || shopName.length > 80) { status.textContent = "Enter a shop name of 1–80 characters."; return; }
     if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) { status.textContent = "Username must be 3–30 characters and start with a letter or number."; return; }
+    const logoMark = $("shopLogoMark").value, logoColor = $("shopLogoColor").value;
+    draftShopLogo = buildShopLogo(shopName, logoMark, logoColor);
     btn.disabled = true; btn.textContent = "Saving…"; status.textContent = "";
     try {
       const data = await api({ action: "update_shop_profile", payload: { shopName, username } });
       if (!data.ok) { status.textContent = data.error || "Could not save your shop profile."; return; }
       save(K.SHOP_META, { ...store(K.SHOP_META, {}), ...data.shop });
-      save(K.SHOP_EXTRA, { owner: $("sOwner").value.trim(), phone: $("sPhone").value.trim(), addr: $("sAddr").value.trim() });
+      save(K.SHOP_EXTRA, { ...store(K.SHOP_EXTRA, {}), owner: $("sOwner").value.trim(), phone: $("sPhone").value.trim(), addr: $("sAddr").value.trim(), logoData: draftShopLogo, logoMark, logoColor });
       closeSub();
       renderAll();
     } catch (err) {
@@ -1659,6 +1702,11 @@ async function saveProduct(e, id) {
     } finally {
       btn.disabled = false; btn.textContent = "✓ Save Shop Profile";
     }
+  }
+  function previewShopLogo() {
+    const shopName = $("sShopName").value.trim() || "DukaPulse";
+    draftShopLogo = buildShopLogo(shopName, $("shopLogoMark").value, $("shopLogoColor").value);
+    $("shopLogoPreview").src = draftShopLogo;
   }
   function exportCSV() {
     const rows = [["Receipt", "Date", "Time", "Payment", "Item", "Qty", "Unit Price", "Line Total"]];
