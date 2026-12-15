@@ -2,7 +2,7 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "shop-pos",
   "main": "./src/index.js",
-  "compatibility_date": "2026-12-14",
+  "compatibility_date": "2026-05-03",
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",

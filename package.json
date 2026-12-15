@@ -2,9 +2,28 @@
   "name": "dukapulse",
   "private": true,
   "dependencies": {
+    "@clerk/backend": "^3.39.0",
     "@neondatabase/serverless": "^0.10.4"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
-  }
+  },
+  "version": "1.0.0",
+  "description": "Shop Inventory management, Financial Analysis and Real time Financial Risk Assessment.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lenymax/shop-pos.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Lenymax/shop-pos/issues"
+  },
+  "homepage": "https://github.com/Lenymax/shop-pos#readme"
 }
