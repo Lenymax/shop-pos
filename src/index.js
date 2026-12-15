@@ -127,7 +127,40 @@ export default {
           ON CONFLICT (id) DO NOTHING
         `;
 
-        if (action === "add_product") {
+        if (action === "update_shop_profile") {
+          const shopName = String(payload.shopName || "").trim();
+          const username = String(payload.username || "").trim().toLowerCase();
+          if (!shopName || shopName.length > 80) {
+            return json({ ok: false, error: "Shop name must be between 1 and 80 characters" }, 400);
+          }
+          if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) {
+            return json({ ok: false, error: "Username must be 3–30 characters and start with a letter or number" }, 400);
+          }
+
+          try {
+            const [shop] = await sql`
+              UPDATE shops
+              SET shop_name = ${shopName}, app_username = ${username}
+              WHERE id = ${shopId}
+              RETURNING id, shop_name, app_username, currency, expiry_date
+            `;
+            return json({
+              ok: true,
+              shop: {
+                shopId: shop.id,
+                shopName: shop.shop_name,
+                appUsername: shop.app_username,
+                currency: shop.currency,
+                expiryDate: shop.expiry_date ? String(shop.expiry_date).slice(0, 10) : "2027-12-31"
+              }
+            });
+          } catch (err) {
+            if (err.code === "23505") {
+              return json({ ok: false, error: "That app username is already taken. Please choose another." }, 409);
+            }
+            throw err;
+          }
+        } else if (action === "add_product") {
           const itemId = "ITM-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2, 5).toUpperCase();
           await sql`
             INSERT INTO inventory (item_id, shop_id, name, category, buy_price, sell_price, stock, reorder_level, image_url)
@@ -206,7 +239,7 @@ export default {
 
         // Fetch shop metadata and latest inventory
         const [shopRow] = await sql`
-          SELECT id, shop_name, currency, expiry_date
+          SELECT id, shop_name, app_username, currency, expiry_date
           FROM shops
           WHERE id = ${shopId}
         `;
@@ -261,6 +294,7 @@ export default {
           shop: {
             shopId: shopRow ? shopRow.id : shopId,
             shopName: shopRow ? shopRow.shop_name : shopId,
+            appUsername: shopRow ? shopRow.app_username : "",
             currency: shopRow ? shopRow.currency : "KSh",
             expiryDate: shopRow && shopRow.expiry_date ? String(shopRow.expiry_date).slice(0, 10) : "2027-12-31"
           },

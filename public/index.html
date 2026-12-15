@@ -54,9 +54,40 @@
     .header h2 { font-size: 18px; }
     .btn-logout { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; }
 
-    .auth-box { max-width: 410px; margin: 25px auto; background: var(--bg-card); padding: 28px; border-radius: 12px; box-shadow: 0 6px 25px rgba(0,0,0,0.12); border: 1px solid var(--border-light); }
+    .auth-box { max-width: 460px; margin: 25px auto; background: var(--bg-card); padding: 20px; border-radius: 12px; box-shadow: 0 6px 25px rgba(0,0,0,0.12); border: 1px solid var(--border-light); }
     .auth-box h2 { margin-bottom: 6px; text-align: center; }
     .auth-box p { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
+    #clerkSignInMount { width: 100%; min-width: 0; display: flex; justify-content: center; }
+    .dp-clerk-root, .dp-clerk-card { width: 100%; max-width: 100%; min-width: 0; }
+    .auth-story { display: none; }
+    .auth-form-panel { min-width: 0; }
+    .auth-status { color: #ef4444; font-size: 12px; margin-top: 10px; text-align: center; }
+    @media(min-width: 900px) {
+      body.auth-view { padding: 0; background: #080d17; }
+      #loginView.auth-box {
+        max-width: none; min-height: 100vh; margin: 0; padding: clamp(32px, 6vw, 88px);
+        display: grid; grid-template-columns: minmax(0, 1fr) minmax(410px, 500px);
+        align-items: center; gap: clamp(48px, 8vw, 128px); border: 0; border-radius: 0;
+        background: radial-gradient(ellipse at 18% 45%, rgba(16, 185, 129, .13), transparent 40%), #080d17;
+        box-shadow: none; color: #f8fafc;
+      }
+      .auth-story { display: flex; flex-direction: column; justify-content: space-between; min-height: min(680px, calc(100vh - 120px)); max-width: 650px; }
+      .auth-brand { display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 800; letter-spacing: -.4px; }
+      .auth-brand-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(145deg, #34d399, #059669); color: #06251c; font-size: 23px; box-shadow: 0 8px 26px rgba(16, 185, 129, .24); }
+      .auth-story-copy { padding: 48px 0; }
+      .auth-eyebrow { color: #6ee7b7; font-size: 12px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+      .auth-story h1 { max-width: 600px; margin: 18px 0; font-size: clamp(42px, 5vw, 68px); line-height: 1.04; letter-spacing: -2.6px; }
+      .auth-story-copy > p { max-width: 490px; color: #a9b5c8; font-size: 17px; line-height: 1.7; }
+      .auth-highlights { display: grid; gap: 14px; margin-top: 36px; }
+      .auth-highlight { display: flex; align-items: center; gap: 12px; color: #d7e2ef; font-size: 14px; }
+      .auth-highlight span { display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid rgba(110, 231, 183, .28); border-radius: 10px; background: rgba(16, 185, 129, .1); color: #6ee7b7; }
+      .auth-story-footer { color: #738096; font-size: 12px; }
+      .auth-form-panel { width: 100%; padding: 34px 30px 28px; border: 1px solid #263346; border-radius: 24px; background: #111827; box-shadow: 0 28px 90px rgba(0,0,0,.4); }
+      .auth-form-panel h2 { color: #f8fafc; font-size: 26px; text-align: left; letter-spacing: -.6px; }
+      .auth-form-panel > p { color: #94a3b8; text-align: left; margin-bottom: 24px; }
+      .auth-form-panel #clerkSignInMount { max-width: 430px; margin: 0 auto; }
+      .auth-status { color: #fca5a5; }
+    }
     .pw-wrap { position: relative; }
     .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
     .lock-banner { background: #fef2f2; border: 2px solid #f87171; color: #991b1b; padding: 20px; border-radius: 10px; text-align: center; margin: 20px; }
@@ -152,13 +183,29 @@
     src="https://famous-coyote-5500.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
   ></script>
 </head>
-<body>
+<body class="auth-view">
 
 <div id="loginView" class="auth-box">
-  <h2>🏪 DukaPulse</h2>
-  <p>Sign in or create your shop account</p>
-  <div id="clerkSignInMount"></div>
-  <p id="clerkStatusMsg" style="color:#ef4444;font-size:12px;margin-top:10px;text-align:center;"></p>
+  <aside class="auth-story">
+    <div class="auth-brand"><span class="auth-brand-mark">▦</span><span>DukaPulse</span></div>
+    <div class="auth-story-copy">
+      <span class="auth-eyebrow">Your shop, in focus</span>
+      <h1>Make every sale count.</h1>
+      <p>One calm place to track sales, keep stock in check, and understand how your business is doing.</p>
+      <div class="auth-highlights">
+        <div class="auth-highlight"><span>↗</span>See today’s sales and profit at a glance</div>
+        <div class="auth-highlight"><span>▤</span>Know what’s on your shelves and what’s running low</div>
+        <div class="auth-highlight"><span>◷</span>Keep working, even when your connection drops</div>
+      </div>
+    </div>
+    <div class="auth-story-footer">Built for the people who keep local business moving.</div>
+  </aside>
+  <section class="auth-form-panel">
+    <h2>🏪 DukaPulse</h2>
+    <p>Sign in or create your shop account</p>
+    <div id="clerkSignInMount"></div>
+    <p id="clerkStatusMsg" class="auth-status"></p>
+  </section>
 </div>
 
 <div id="lockedView" class="container hidden">
@@ -333,7 +380,8 @@ function mountClerkSignIn(mountEl) {
       routing: "hash",
       withSignUp: true,
       signInFallbackRedirectUrl: window.location.origin,
-      signUpFallbackRedirectUrl: window.location.origin
+      signUpFallbackRedirectUrl: window.location.origin,
+      appearance: { elements: { rootBox: "dp-clerk-root", cardBox: "dp-clerk-card" } }
     });
   } catch (err) {
     if (statusEl) statusEl.textContent = "Could not display Clerk sign-in: " + (err.message || "Unknown error");
@@ -385,7 +433,6 @@ async function initClerk() {
       clerkMounted = false;
       if (statusEl) statusEl.textContent = "";
       const shopId = user.id;
-      const shopName = user.fullName || user.username || user.primaryEmailAddress?.emailAddress || "DukaPulse Shop";
       applyShopKeys(shopId);
       migrateLegacy();
       localStorage.setItem(STORAGE_KEYS.AUTH, JSON.stringify({
@@ -393,6 +440,7 @@ async function initClerk() {
         email: user.primaryEmailAddress?.emailAddress || ""
       }));
       const meta = store(K.SHOP_META, {});
+      const shopName = meta.shopName || user.fullName || user.username || user.primaryEmailAddress?.emailAddress || "DukaPulse Shop";
       save(K.SHOP_META, { ...meta, shopId, shopName });
       showAppFromLocalCache();
       lockNow();
@@ -621,7 +669,7 @@ async function initClerk() {
     const t = settings().theme;
     document.body.classList.toggle("dark-mode", t === "dark" || (t === "system" && matchMedia("(prefers-color-scheme: dark)").matches));
   }
-  function showView(id) { ["loginView", "lockedView", "appView"].forEach(v => $(v).classList.toggle("hidden", v !== id)); window.scrollTo(0, 0); }
+  function showView(id) { ["loginView", "lockedView", "appView"].forEach(v => $(v).classList.toggle("hidden", v !== id)); document.body.classList.toggle("auth-view", id === "loginView"); window.scrollTo(0, 0); }
   function showAppFromLocalCache() { applyTheme(); showView("appView"); renderAll(); }
   const renderInventoryUI = () => renderAll(), renderAnalyticsUI = () => renderAll(), renderShopProgressCharts = () => {};
   function updateNetworkUI() { const d = $("netDot"); if (d) d.classList.toggle("off", !navigator.onLine); renderBadge(); }
@@ -1331,9 +1379,14 @@ async function saveProduct(e, id) {
       return `<div class="dp-item" onclick="openSub('customer',${n})"><div><b>${esc(c.name)}</b><small>${esc(c.phone || "")} · ${s.length} purchase${s.length === 1 ? "" : "s"} · ${money(tot)}${owed > 0 ? ` · <span style="color:#dc2626">Owes ${money(owed)}</span>` : ""}</small></div><button class="dp-icon" style="color:#dc2626" onclick="event.stopPropagation();delCust(${n})">🗑</button></div>`;
     }).join("") || `<div class="dp-empty">No customers yet</div>`),
 
-    shop: () => { const m = store(K.SHOP_META, {}), x = store(K.SHOP_EXTRA, {}); return `<form class="dp-form" onsubmit="saveShop(event)"><label>Shop Name</label><input class="dp-in" value="${esc(m.shopName || "")}" disabled>
-      <label>Owner Name</label><input id="sOwner" class="dp-in" value="${esc(x.owner || "")}"><label>Phone Number</label><input id="sPhone" class="dp-in" value="${esc(x.phone || "")}"><label>Address</label><input id="sAddr" class="dp-in" value="${esc(x.addr || "")}">
-      <button class="dp-btn">✓ Update Shop</button><p class="dp-small" style="color:var(--text-muted);margin-top:10px">Shop name is managed by your DukaPulse provider.</p></form>`; },
+    shop: () => { const m = store(K.SHOP_META, {}), x = store(K.SHOP_EXTRA, {}); return `<form class="dp-form" onsubmit="saveShop(event)">
+      <div class="dp-card"><b>🏪 Your shop identity</b><p class="dp-small" style="margin:6px 0 14px">Choose how your business appears in DukaPulse. Your app username is a unique shop handle, separate from your sign-in details.</p>
+      <label for="sShopName">Shop Name</label><input id="sShopName" class="dp-in" value="${esc(m.shopName || "")}" maxlength="80" autocomplete="organization" required>
+      <label for="sUsername">App Username</label><input id="sUsername" class="dp-in" value="${esc(m.appUsername || "")}" minlength="3" maxlength="30" pattern="[a-zA-Z0-9][a-zA-Z0-9_-]{2,29}" autocapitalize="none" autocomplete="off" placeholder="e.g. kangaru_mart" required>
+      <p class="dp-small" style="color:var(--text-muted);margin-top:-4px">3–30 characters; letters, numbers, underscores, and hyphens. Usernames are unique.</p></div>
+      <div class="dp-card"><b>Contact details</b><p class="dp-small" style="margin:6px 0 14px">Optional details to help identify your shop.</p>
+      <label for="sOwner">Owner Name</label><input id="sOwner" class="dp-in" value="${esc(x.owner || "")}" autocomplete="name"><label for="sPhone">Phone Number</label><input id="sPhone" class="dp-in" value="${esc(x.phone || "")}" autocomplete="tel"><label for="sAddr">Address</label><input id="sAddr" class="dp-in" value="${esc(x.addr || "")}" autocomplete="street-address"></div>
+      <button id="saveShopBtn" class="dp-btn">✓ Save Shop Profile</button><p id="shopProfileStatus" class="dp-small" role="status" style="color:var(--text-muted);margin-top:10px"></p></form>`; },
 
     reports: () => {
       const d = reportData();
@@ -1364,7 +1417,26 @@ async function saveProduct(e, id) {
   function delCat(n) { save(K.CATS, store(K.CATS, []).filter(c => c !== n)); openSub("categories"); }
   function addCust() { const name = (prompt("Customer name?") || "").trim(); if (!name) return; const c = store(K.CUSTOMERS, []); c.push({ name, phone: (prompt("Phone (optional)") || "").trim() }); save(K.CUSTOMERS, c); openSub("customers"); }
   function delCust(n) { const c = store(K.CUSTOMERS, []); c.splice(n, 1); save(K.CUSTOMERS, c); openSub("customers"); }
-  function saveShop(e) { e.preventDefault(); save(K.SHOP_EXTRA, { owner: $("sOwner").value, phone: $("sPhone").value, addr: $("sAddr").value }); closeSub(); }
+  async function saveShop(e) {
+    e.preventDefault();
+    const btn = $("saveShopBtn"), status = $("shopProfileStatus");
+    const shopName = $("sShopName").value.trim(), username = $("sUsername").value.trim().toLowerCase();
+    if (!shopName || shopName.length > 80) { status.textContent = "Enter a shop name of 1–80 characters."; return; }
+    if (!/^[a-z0-9][a-z0-9_-]{2,29}$/.test(username)) { status.textContent = "Username must be 3–30 characters and start with a letter or number."; return; }
+    btn.disabled = true; btn.textContent = "Saving…"; status.textContent = "";
+    try {
+      const data = await api({ action: "update_shop_profile", payload: { shopName, username } });
+      if (!data.ok) { status.textContent = data.error || "Could not save your shop profile."; return; }
+      save(K.SHOP_META, { ...store(K.SHOP_META, {}), ...data.shop });
+      save(K.SHOP_EXTRA, { owner: $("sOwner").value.trim(), phone: $("sPhone").value.trim(), addr: $("sAddr").value.trim() });
+      closeSub();
+      renderAll();
+    } catch (err) {
+      status.textContent = "Network error. Your shop profile was not saved.";
+    } finally {
+      btn.disabled = false; btn.textContent = "✓ Save Shop Profile";
+    }
+  }
   function exportCSV() {
     const rows = [["Receipt", "Date", "Time", "Payment", "Item", "Qty", "Unit Price", "Line Total"]];
     getSalesHistory().forEach(r => r.items.forEach(i => rows.push([r.receiptId, r.date, r.time, payLabel(r.paymentMode), i.name, i.qty, i.sellPrice, r2(i.qty * i.sellPrice)])));
