@@ -140,12 +140,17 @@
     canvas.dp-canvas{width:100%;height:190px;display:block;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-light)}
   </style>
   <script
-  id="clerk-js"
-  async
-  crossorigin="anonymous"
-  data-clerk-publishable-key="pk_test_ZmFtb3VzLWNveW90ZS01NTAwLmNsZXJrLmFjY291bnRzLmRldiQ"
-  src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.50.4/dist/clerk.browser.js"
-></script>
+    defer
+    crossorigin="anonymous"
+    src="https://famous-coyote-5500.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+  ></script>
+  <script
+    id="clerk-js"
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_ZmFtb3VzLWNveW90ZS01NTAwLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://famous-coyote-5500.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  ></script>
 </head>
 <body>
 
@@ -366,7 +371,9 @@ async function initClerk() {
   }
 
   try {
-    await window.Clerk.load();
+    await window.Clerk.load({
+      ui: { ClerkUI: window.__internal_ClerkUICtor }
+    });
   } catch (err) {
     if (statusEl) statusEl.textContent = "Clerk init error: " + (err.message || err);
     return;
