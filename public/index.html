@@ -62,6 +62,8 @@
     .auth-story { display: none; }
     .auth-form-panel { min-width: 0; }
     .auth-status { color: #ef4444; font-size: 12px; margin-top: 10px; text-align: center; }
+    .auth-site-link { margin: 12px 0 0 !important; font-size: 12px !important; text-align: center !important; }
+    .auth-site-link a { color: var(--accent); font-weight: 700; text-decoration: none; }
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 10px; background: var(--bg-tabs); }
     .auth-tab { padding: 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted); font-size: 14px; font-weight: 700; cursor: pointer; }
     .auth-tab[aria-selected="true"] { background: var(--bg-card); color: var(--text-main); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
@@ -219,6 +221,7 @@
     <div id="clerkAuthMount"></div>
     <button id="installAppButton" class="install-app" type="button" hidden onclick="installApp()">Install DukaPulse</button>
     <p id="clerkStatusMsg" class="auth-status"></p>
+    <p class="auth-site-link"><a href="./dukapulse.html">Explore DukaPulse packages</a></p>
   </section>
 </div>
 
@@ -385,7 +388,7 @@ async function logoutShop() {
 }
 
 let clerkMountedMode = "";
-let selectedAuthMode = "sign-in";
+let selectedAuthMode = new URLSearchParams(window.location.search).get("mode") === "sign-up" ? "sign-up" : "sign-in";
 
 function switchAuthMode(mode) {
   selectedAuthMode = mode === "sign-up" ? "sign-up" : "sign-in";
@@ -1847,6 +1850,8 @@ async function saveProduct(e, id) {
   }
   window.installApp = installApp;
 document.addEventListener("DOMContentLoaded", async () => {
+  document.getElementById("signInTab").setAttribute("aria-selected", String(selectedAuthMode === "sign-in"));
+  document.getElementById("signUpTab").setAttribute("aria-selected", String(selectedAuthMode === "sign-up"));
   applyTheme();
   document.documentElement.lang = settings().lang || "en";
   const a = getStoredAuth();

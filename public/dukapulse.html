@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172c3b">
+  <meta name="description" content="Meet DukaPulse: a practical point-of-sale and inventory app for shop owners. Explore features, packages, and setup options.">
+  <title>DukaPulse | A clearer way to run your shop</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172c3b;
+      --muted: #62727a;
+      --paper: #fbf8f1;
+      --white: #fff;
+      --green: #1d7b60;
+      --green-dark: #125742;
+      --orange: #f27b48;
+      --yellow: #f5c955;
+      --line: #e5e0d5;
+      --shadow: 0 24px 70px rgba(23, 44, 59, .12);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; line-height: 1.6; }
+    a { color: inherit; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+    .site-header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid rgba(229,224,213,.8); background: rgba(251,248,241,.94); backdrop-filter: blur(14px); }
+    .nav { min-height: 76px; display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; font-size: 19px; font-weight: 850; letter-spacing: -.5px; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: var(--green); color: #fff; font-size: 21px; }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; font-weight: 650; }
+    .nav-links a:hover { color: var(--green); }
+    .button { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--green); color: #fff; text-decoration: none; font-weight: 750; box-shadow: 0 9px 22px rgba(29,123,96,.18); transition: transform .18s ease, background .18s ease; }
+    .button:hover { transform: translateY(-2px); background: var(--green-dark); }
+    .button.secondary { border: 1px solid var(--line); background: var(--white); color: var(--ink); box-shadow: none; }
+    .button.secondary:hover { border-color: var(--green); color: var(--green); }
+    .button.orange { background: var(--orange); box-shadow: 0 9px 22px rgba(242,123,72,.2); }
+    .button.orange:hover { background: #df6432; }
+
+    .hero { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 42px; padding: 70px 0 82px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--green); font-size: 12px; font-weight: 850; letter-spacing: 1.6px; text-transform: uppercase; }
+    .eyebrow::before { width: 24px; height: 2px; background: var(--orange); content: ""; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { max-width: 620px; margin: 17px 0; font-size: clamp(42px, 6vw, 72px); line-height: 1.02; letter-spacing: -3.4px; }
+    h1 em { color: var(--green); font-style: normal; }
+    .hero-copy > p { max-width: 530px; color: var(--muted); font-size: 18px; line-height: 1.75; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 25px 0 16px; }
+    .micro-copy { color: var(--muted); font-size: 12px; }
+    .hero-art { position: relative; padding: 13px; border: 1px solid #e8dfcd; border-radius: 34px; background: #f2e9d8; box-shadow: var(--shadow); transform: rotate(1deg); }
+    .hero-art svg { display: block; width: 100%; height: auto; border-radius: 25px; }
+    .float-card { position: absolute; display: flex; align-items: center; gap: 11px; padding: 12px 15px; border: 1px solid rgba(23,44,59,.08); border-radius: 16px; background: #fff; box-shadow: 0 12px 36px rgba(23,44,59,.14); font-size: 13px; font-weight: 750; }
+    .float-card span { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 11px; background: #e0f2e8; color: var(--green); font-size: 17px; }
+    .float-card.stock { top: 13%; right: -25px; }
+    .float-card.sales { bottom: 11%; left: -30px; }
+
+    .ticker { overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: #f3eddf; }
+    .ticker-inner { display: flex; justify-content: space-between; gap: 22px; padding: 17px 0; color: #53665e; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+    .ticker-inner span::before { margin-right: 10px; color: var(--orange); content: "✦"; }
+
+    section.content-section { padding: 82px 0; }
+    .section-heading { max-width: 680px; margin-bottom: 34px; }
+    .section-heading h2 { margin: 11px 0 12px; font-size: clamp(32px, 4vw, 48px); line-height: 1.1; letter-spacing: -1.8px; }
+    .section-heading p { max-width: 620px; margin-bottom: 0; color: var(--muted); font-size: 16px; }
+    .story-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 42px; align-items: stretch; }
+    .story-note { padding: 30px; border-radius: 24px; background: var(--ink); color: #fff; }
+    .story-note .quote-mark { color: var(--yellow); font-family: Georgia, serif; font-size: 54px; line-height: .8; }
+    .story-note h3 { margin: 15px 0 10px; font-size: 25px; line-height: 1.2; }
+    .story-note p { margin: 0; color: #c8d3d4; }
+    .story-copy { display: grid; align-content: center; gap: 15px; }
+    .story-copy p { margin: 0; color: var(--muted); font-size: 16px; }
+    .story-copy strong { color: var(--ink); }
+
+    .features { background: #eff5ed; }
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .feature-card { min-height: 205px; padding: 23px; border: 1px solid #dfe9dd; border-radius: 20px; background: rgba(255,255,255,.82); }
+    .feature-icon { display: grid; width: 44px; height: 44px; margin-bottom: 18px; place-items: center; border-radius: 14px; background: #fff0dc; color: #bc5b2c; font-size: 20px; font-weight: 800; }
+    .feature-card:nth-child(3n + 2) .feature-icon { background: #dff1e5; color: var(--green); }
+    .feature-card:nth-child(3n) .feature-icon { background: #e9e5fb; color: #6652a7; }
+    .feature-card h3 { margin-bottom: 8px; font-size: 18px; }
+    .feature-card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+    .step { position: relative; padding: 24px 24px 24px 72px; border-top: 2px solid var(--green); }
+    .step::before { position: absolute; top: 21px; left: 0; display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; background: var(--yellow); color: var(--ink); counter-increment: step; content: "0" counter(step); font-size: 14px; font-weight: 850; }
+    .step h3 { margin: 0 0 8px; font-size: 19px; }
+    .step p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .pricing { background: #172c3b; color: #fff; }
+    .pricing .eyebrow { color: #8bd1ad; }
+    .pricing .section-heading p { color: #bac8cb; }
+    .price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+    .price-card { position: relative; padding: 30px; border: 1px solid #42535d; border-radius: 24px; background: #203947; }
+    .price-card.premium { border: 2px solid var(--yellow); background: #29483f; }
+    .popular { position: absolute; top: 18px; right: 18px; padding: 5px 10px; border-radius: 999px; background: var(--yellow); color: var(--ink); font-size: 10px; font-weight: 900; letter-spacing: .8px; text-transform: uppercase; }
+    .plan-label { color: #a8c9b9; font-size: 13px; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; }
+    .price { margin: 10px 0 4px; font-size: 43px; font-weight: 850; letter-spacing: -2px; }
+    .price small { color: #bfd0d1; font-size: 14px; font-weight: 500; letter-spacing: 0; }
+    .price-description { min-height: 44px; color: #c6d2d3; font-size: 14px; }
+    .price-card ul { display: grid; gap: 11px; margin: 22px 0 25px; padding: 0; list-style: none; }
+    .price-card li { display: flex; gap: 10px; color: #e3ece8; font-size: 14px; }
+    .price-card li::before { color: #8bd1ad; content: "✓"; font-weight: 900; }
+    .price-card .button { width: 100%; }
+    .pricing-note { margin: 18px 0 0; color: #bac8cb; font-size: 12px; text-align: center; }
+
+    .setup-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: center; padding: 34px; border: 1px solid var(--line); border-radius: 25px; background: #fff; box-shadow: 0 12px 40px rgba(23,44,59,.06); }
+    .setup-panel h2 { margin: 8px 0 12px; font-size: 32px; line-height: 1.1; letter-spacing: -1px; }
+    .setup-panel p { margin: 0; color: var(--muted); }
+    .setup-prices { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .setup-price { padding: 18px; border-radius: 17px; background: #f4f0e5; }
+    .setup-price:nth-child(2) { background: #e4f0e6; }
+    .setup-price span { display: block; color: var(--muted); font-size: 12px; font-weight: 750; }
+    .setup-price strong { display: block; margin-top: 5px; font-size: 24px; }
+    .setup-caption { grid-column: 1 / -1; color: var(--muted); font-size: 12px; }
+
+    .faq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    details { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: #fff; }
+    summary { cursor: pointer; font-weight: 800; }
+    details p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+    .closing { padding: 55px 25px; border-radius: 28px; background: linear-gradient(120deg, #f3c957, #f28a50); text-align: center; }
+    .closing h2 { max-width: 700px; margin: 0 auto 13px; font-size: clamp(32px, 5vw, 54px); line-height: 1.05; letter-spacing: -2px; }
+    .closing p { max-width: 570px; margin: 0 auto 23px; color: #513e2e; }
+    .closing .button { background: var(--ink); box-shadow: none; }
+    .site-footer { padding: 30px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .footer-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; }
+    .footer-row a { color: var(--green); font-weight: 700; text-decoration: none; }
+
+    @media (max-width: 800px) {
+      .hero { grid-template-columns: 1fr; gap: 40px; padding: 52px 0 65px; }
+      .hero-art { width: min(590px, 94%); margin: 0 auto; }
+      .story-grid { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: 1fr; gap: 4px; }
+      .step { min-height: 106px; }
+    }
+    @media (max-width: 580px) {
+      .wrap { width: min(100% - 28px, 1120px); }
+      .nav { min-height: 66px; }
+      .nav-links { gap: 13px; }
+      .nav-links a:not(.button) { display: none; }
+      .nav-links .button { min-height: 41px; padding: 0 14px; font-size: 13px; }
+      .brand { font-size: 17px; }
+      h1 { font-size: clamp(40px, 13vw, 58px); letter-spacing: -2.3px; }
+      .hero-copy > p { font-size: 16px; }
+      .float-card { padding: 8px 10px; font-size: 11px; }
+      .float-card span { width: 29px; height: 29px; }
+      .float-card.stock { right: -12px; }
+      .float-card.sales { left: -12px; }
+      section.content-section { padding: 60px 0; }
+      .feature-grid, .price-grid, .faq-grid { grid-template-columns: 1fr; }
+      .feature-card { min-height: auto; }
+      .price-card { padding: 25px 21px; }
+      .setup-panel { grid-template-columns: 1fr; padding: 24px 18px; }
+      .setup-panel h2 { font-size: 28px; }
+      .setup-price { padding: 14px 12px; }
+      .setup-price strong { font-size: 20px; }
+      .setup-caption { grid-column: auto; }
+      .ticker-inner { justify-content: flex-start; overflow-x: auto; }
+      .ticker-inner span { flex: 0 0 auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#top" aria-label="DukaPulse home"><span class="brand-mark">D</span><span>DukaPulse</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#story">Our story</a>
+        <a href="#features">Features</a>
+        <a href="#packages">Packages</a>
+        <a class="button" href="./index.html?mode=sign-up">Get started <span aria-hidden="true">→</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="wrap hero" id="top">
+      <div class="hero-copy">
+        <span class="eyebrow">Made for the people behind local shops</span>
+        <h1>Keep your shop moving. <em>Know where it stands.</em></h1>
+        <p>DukaPulse brings sales, stock, and useful business insights into one practical place, so you can spend less time piecing together the day and more time serving your customers.</p>
+        <div class="hero-actions">
+          <a class="button" href="./index.html?mode=sign-up">Create your account <span aria-hidden="true">→</span></a>
+          <a class="button secondary" href="#packages">Explore packages</a>
+        </div>
+        <span class="micro-copy">A simple point-of-sale and inventory companion for your duka.</span>
+      </div>
+      <div class="hero-art">
+        <svg viewBox="0 0 620 500" role="img" aria-labelledby="shopTitle shopDesc">
+          <title id="shopTitle">Illustration of a colourful neighbourhood shop</title>
+          <desc id="shopDesc">A shop owner works at a counter with a point-of-sale screen, shelves, and neatly arranged products.</desc>
+          <defs>
+            <linearGradient id="wall" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f8d881"/><stop offset="1" stop-color="#f5a66c"/></linearGradient>
+            <linearGradient id="screen" x1="0" x2="1"><stop stop-color="#214c58"/><stop offset="1" stop-color="#317e68"/></linearGradient>
+            <pattern id="floor" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 31.5H32" stroke="#d7a975" stroke-opacity=".35"/></pattern>
+          </defs>
+          <rect width="620" height="500" rx="28" fill="#dff0e5"/>
+          <circle cx="500" cy="90" r="44" fill="#f3c957" opacity=".8"/>
+          <path d="M0 365c109-36 176-8 282-33 113-27 205-8 338 28v140H0z" fill="#b9d8c6"/>
+          <rect x="82" y="130" width="456" height="270" rx="18" fill="url(#wall)"/>
+          <path d="M69 145 116 75h388l49 70z" fill="#1d7b60"/>
+          <path d="M116 75h388l49 70H69z" fill="#f27b48"/>
+          <path d="M132 78h57l-28 67h-63zm115 0h57v67h-57zm114 0h57v67h-57zm114 0h40l29 67h-69z" fill="#fff5df"/>
+          <rect x="106" y="164" width="132" height="112" rx="8" fill="#c6e8df" stroke="#fff9ed" stroke-width="9"/>
+          <path d="M172 168v104m-62-52h124" stroke="#fff9ed" stroke-width="7"/>
+          <rect x="385" y="164" width="120" height="210" rx="9" fill="#fff0d6" stroke="#fff9ed" stroke-width="8"/>
+          <path d="M391 224h108M391 290h108" stroke="#cf9763" stroke-width="7"/>
+          <rect x="403" y="183" width="25" height="35" rx="4" fill="#ed6f48"/><rect x="437" y="178" width="22" height="40" rx="4" fill="#6ba978"/><rect x="468" y="187" width="22" height="31" rx="4" fill="#e2bb4d"/>
+          <rect x="403" y="239" width="39" height="43" rx="5" fill="#f5c955"/><rect x="450" y="246" width="39" height="36" rx="5" fill="#579b78"/>
+          <rect x="403" y="306" width="29" height="49" rx="5" fill="#ed8152"/><rect x="440" y="316" width="49" height="39" rx="5" fill="#6da4b2"/>
+          <rect x="98" y="336" width="427" height="28" rx="10" fill="#8f5838"/>
+          <rect x="113" y="364" width="400" height="71" rx="0 0 12 12" fill="#b8784e"/>
+          <path d="M120 435h387v24H120z" fill="url(#floor)"/>
+          <path d="M281 336c-1-76 25-122 71-122 44 0 65 43 65 122z" fill="#1d7b60"/>
+          <circle cx="350" cy="185" r="36" fill="#8a523a"/>
+          <path d="M317 180c4-37 60-47 75-6-21-9-42-9-75 6" fill="#172c3b"/>
+          <path d="M335 192h4m25 0h4" stroke="#172c3b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M343 207q10 8 20 0" fill="none" stroke="#713f32" stroke-width="3" stroke-linecap="round"/>
+          <rect x="239" y="295" width="93" height="43" rx="9" fill="#172c3b"/>
+          <rect x="250" y="302" width="71" height="25" rx="4" fill="url(#screen)"/>
+          <path d="M260 318h13l6-9 9 10 8-7h14" fill="none" stroke="#a9e3be" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="347" y="309" width="27" height="30" rx="6" fill="#f3c957"/>
+          <path d="M354 318h13m-13 6h13m-13 6h8" stroke="#815f2a" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="306" cy="459" rx="194" ry="15" fill="#457b60" opacity=".18"/>
+        </svg>
+        <div class="float-card stock"><span>+</span><div>Stock at a glance<br><small>Know what needs attention</small></div></div>
+        <div class="float-card sales"><span>↗</span><div>Sales in focus<br><small>Make sense of your day</small></div></div>
+      </div>
+    </section>
+
+    <div class="ticker" aria-label="DukaPulse highlights">
+      <div class="wrap ticker-inner"><span>Sales tracking</span><span>Inventory control</span><span>Business insights</span><span>Built for local shops</span></div>
+    </div>
+
+    <section class="wrap content-section" id="story">
+      <div class="section-heading">
+        <span class="eyebrow">A shop owner's day</span>
+        <h2>Running a shop takes heart. Keeping track should feel easier.</h2>
+        <p>Every day brings customers, deliveries, payments, and a dozen decisions. DukaPulse helps bring the important details together without turning your shop into a complicated system.</p>
+      </div>
+      <div class="story-grid">
+        <article class="story-note">
+          <div class="quote-mark" aria-hidden="true">“</div>
+          <h3>From the first sale to closing time, get a clearer picture.</h3>
+          <p>Record transactions, keep an eye on stock, and review the numbers that help you plan the next day.</p>
+        </article>
+        <div class="story-copy">
+          <p><strong>Start with the sale.</strong> Record what moved and how it was paid, then keep the day's activity in one place.</p>
+          <p><strong>Stay close to your stock.</strong> Track products and see which items are getting close to their reorder level.</p>
+          <p><strong>Make your next move with context.</strong> Use sales and profit reports to spot patterns and decide what to focus on.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="features content-section" id="features">
+      <div class="wrap">
+        <div class="section-heading">
+          <span class="eyebrow">Useful tools, one app</span>
+          <h2>Less guesswork. More room to grow.</h2>
+          <p>Practical tools for the everyday work of selling, restocking, and understanding how your shop is doing.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature-card"><div class="feature-icon">01</div><h3>Quick point of sale</h3><p>Record sales and discounts with the payment types your shop uses, including cash, mobile money, M-Pesa, card, or bank.</p></article>
+          <article class="feature-card"><div class="feature-icon">02</div><h3>Inventory that stays visible</h3><p>Keep product names, costs, selling prices, quantities, and reorder levels together.</p></article>
+          <article class="feature-card"><div class="feature-icon">03</div><h3>Low-stock awareness</h3><p>See which products are at or below their reorder levels, so restocking is easier to plan.</p></article>
+          <article class="feature-card"><div class="feature-icon">04</div><h3>Sales and profit reports</h3><p>Review sales trends, totals, payment mix, and product performance over useful time periods.</p></article>
+          <article class="feature-card"><div class="feature-icon">05</div><h3>Expenses and customer debts</h3><p>Keep track of day-to-day shop expenses and outstanding customer balances.</p></article>
+          <article class="feature-card"><div class="feature-icon">06</div><h3>Advice for your next move</h3><p>Ask the Business Advisor about recent synced sales, product margins, and current stock levels.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap content-section">
+      <div class="section-heading">
+        <span class="eyebrow">Easy to get moving</span>
+        <h2>Your shop, one clear step at a time.</h2>
+        <p>Set up your account, add your products, and start recording. You can learn as you go.</p>
+      </div>
+      <div class="steps">
+        <article class="step"><h3>Create your account</h3><p>Sign up for DukaPulse and choose the package that fits your shop.</p></article>
+        <article class="step"><h3>Add products and stock</h3><p>Enter your items, prices, quantities, and the levels that should prompt a restock.</p></article>
+        <article class="step"><h3>Record, review, refine</h3><p>Use your reports and stock view to see what is happening and plan what comes next.</p></article>
+      </div>
+    </section>
+
+    <section class="pricing content-section" id="packages">
+      <div class="wrap">
+        <div class="section-heading">
+          <span class="eyebrow">Straightforward monthly packages</span>
+          <h2>Choose the support your shop needs.</h2>
+          <p>Both packages give you the everyday tools to manage sales and stock. Premium adds AI-powered business guidance.</p>
+        </div>
+        <div class="price-grid">
+          <article class="price-card">
+            <span class="plan-label">Basic</span>
+            <div class="price">KSh 1,500 <small>/ month</small></div>
+            <p class="price-description">The essentials for keeping daily shop activity organized.</p>
+            <ul>
+              <li>Point-of-sale and sales history</li>
+              <li>Product and inventory management</li>
+              <li>Low-stock levels and alerts</li>
+              <li>Sales, profit, and payment reports</li>
+              <li>Expense and customer-debt tracking</li>
+              <li>Offline sales capture with later sync</li>
+            </ul>
+            <a class="button secondary" href="./index.html?mode=sign-up">Sign up for Basic</a>
+          </article>
+          <article class="price-card premium">
+            <span class="popular">More insight</span>
+            <span class="plan-label">Premium</span>
+            <div class="price">KSh 2,500 <small>/ month</small></div>
+            <p class="price-description">Everything in Basic, plus a smarter view of what to focus on.</p>
+            <ul>
+              <li>Everything included in Basic</li>
+              <li>AI Business Advisor for shop questions</li>
+              <li>Product focus advice using sales and margin signals</li>
+              <li>Restock guidance using current stock levels</li>
+              <li>Ask follow-up questions about your shop</li>
+              <li>Direct WhatsApp support contact</li>
+            </ul>
+            <a class="button orange" href="./index.html?mode=sign-up">Sign up for Premium</a>
+          </article>
+        </div>
+        <p class="pricing-note">Monthly package fees are separate from the one-time installation and setup fees below. Sign-up creates your app account; confirm your package and arrange setup with us on WhatsApp.</p>
+      </div>
+    </section>
+
+    <section class="wrap content-section" id="setup">
+      <div class="setup-panel">
+        <div>
+          <span class="eyebrow">Getting started</span>
+          <h2>Choose your device. We'll help you get set up.</h2>
+          <p>One-time installation and setup fees are separate from your monthly package. Ask us on WhatsApp about arranging your installation.</p>
+        </div>
+        <div class="setup-prices">
+          <div class="setup-price"><span>Mobile installation</span><strong>KSh 14,700</strong></div>
+          <div class="setup-price"><span>Desktop installation</span><strong>KSh 24,500</strong></div>
+          <div class="setup-caption">Installation fees are charged once; your chosen package is billed monthly.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap content-section" id="questions">
+      <div class="section-heading">
+        <span class="eyebrow">Good to know</span>
+        <h2>A few common questions.</h2>
+      </div>
+      <div class="faq-grid">
+        <details><summary>What is included in the monthly price?</summary><p>Basic is KSh 1,500 per month and Premium is KSh 2,500 per month. Installation and setup fees are separate and one-time.</p></details>
+        <details><summary>Can I use DukaPulse when my internet drops?</summary><p>Sales can be recorded offline and synced when you reconnect. Sign-in, cloud sync, and the Business Advisor need an internet connection.</p></details>
+        <details><summary>What does the Business Advisor use?</summary><p>It uses a summary of synced sales and current inventory. Locally recorded expenses and debt settlements may only reflect the device you are using.</p></details>
+        <details><summary>How do I arrange setup or ask for help?</summary><p>Use the WhatsApp support link and tell us whether you need mobile or desktop setup. Please do not send customer payment details in chat.</p></details>
+      </div>
+    </section>
+
+    <section class="wrap content-section">
+      <div class="closing">
+        <span class="eyebrow">A clearer day starts here</span>
+        <h2>Give your shop a little more room to thrive.</h2>
+        <p>Set up your DukaPulse account, then get in touch to choose a package and arrange installation.</p>
+        <a class="button" href="./index.html?mode=sign-up">Go to DukaPulse sign up <span aria-hidden="true">→</span></a>
+        <a class="button secondary" href="https://wa.me/254713178757?text=Hello%20DukaPulse%2C%20I%27d%20like%20to%20ask%20about%20packages%20and%20installation." target="_blank" rel="noopener noreferrer">Ask us on WhatsApp</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <span>© <span id="year">2026</span> DukaPulse. Built for local shops.</span>
+      <span><a href="./index.html?mode=sign-up">Sign up</a> · <a href="https://wa.me/254713178757" target="_blank" rel="noopener noreferrer">WhatsApp support</a></span>
+    </div>
+  </footer>
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
