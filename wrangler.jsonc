@@ -21,6 +21,6 @@
     "LOG_LEVEL": "info"
   },
   "secrets": {
-    "required": ["DATABASE_URL", "CLERK_SECRET_KEY"]
+    "required": ["DATABASE_URL", "CLERK_SECRET_KEY", "ADMIN_CLERK_USER_IDS"]
   }
 }

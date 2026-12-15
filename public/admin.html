@@ -2,827 +2,532 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0f172a">
-  <meta name="apple-mobile-web-app-title" content="DukaPulse">
-  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>DukaPulse Admin</title>
-  <link rel="manifest" href="./manifest.json">
   <style>
     :root {
-      --bg-body: #f1f5f9;
-      --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --bg-tabs: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --border-color: #cbd5e1;
-      --border-light: #e2e8f0;
-      --header-bg: #0f172a;
+      color-scheme: light;
+      --bg: #f1f5f9;
+      --card: #fff;
+      --subtle: #f8fafc;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
       --accent: #2563eb;
-      --accent-hover: #1d4ed8;
-      --accent-soft: #dbeafe;
-      --accent-soft-text: #1e40af;
-      --success: #059669;
-      --success-hover: #047857;
+      --green: #047857;
+      --red: #b91c1c;
+      font-family: "Segoe UI", system-ui, sans-serif;
     }
-
-    body.dark-mode {
-      --bg-body: #090d16;
-      --bg-card: #111827;
-      --bg-subtle: #1f2937;
-      --bg-tabs: #1e293b;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border-color: #334155;
-      --border-light: #1e293b;
-      --header-bg: #030712;
-      --accent-soft: rgba(59, 130, 246, 0.2);
-      --accent-soft-text: #93c5fd;
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 20px; background: var(--bg); color: var(--text); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1440px; margin: 0 auto; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 20px; padding: 18px 22px; background: #0f172a; color: #fff; border-radius: 16px; border-bottom: 3px solid #2563eb; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: #dbeafe; color: #1d4ed8; font-size: 21px; font-weight: 900; }
+    .topbar h1 { margin: 0; font-size: 20px; }
+    .topbar p { margin: 3px 0 0; color: #cbd5e1; font-size: 13px; }
+    .top-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .top-actions[hidden] { display: none; }
+    .button { padding: 10px 14px; border: 1px solid transparent; border-radius: 9px; background: var(--accent); color: #fff; font-weight: 700; }
+    .button:hover { filter: brightness(.95); }
+    .button.secondary { background: #fff; border-color: var(--border); color: var(--text); }
+    .button.danger { background: #fee2e2; color: var(--red); }
+    .button:disabled { opacity: .6; cursor: wait; }
+    .auth-card,.panel,.shop-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
+    .auth-card { max-width: 520px; margin: 60px auto; padding: 26px; }
+    .auth-card h2 { margin: 0 0 6px; }
+    .muted { color: var(--muted); line-height: 1.55; }
+    #clerkSignIn { display: flex; justify-content: center; margin-top: 20px; }
+    .dashboard[hidden],.auth-card[hidden] { display: none; }
+    .dashboard-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; }
+    .dashboard-head h2 { margin: 0 0 4px; font-size: 22px; }
+    .stats { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 12px; margin-bottom: 18px; }
+    .stat { padding: 16px; background: var(--card); border: 1.5px solid var(--border); border-radius: 12px; }
+    .stat span { display: block; color: var(--muted); font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .stat strong { display: block; margin-top: 6px; font-size: 25px; }
+    .panel { padding: 18px; }
+    .toolbar { display: grid; grid-template-columns: minmax(200px,1fr) 220px auto; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .toolbar input,.toolbar select,.field input,.field select { width: 100%; padding: 11px 12px; border: 1.5px solid #94a3b8; border-radius: 8px; background: #fff; color: var(--text); }
+    input:focus,select:focus { outline: 3px solid #bfdbfe; border-color: var(--accent); }
+    .shop-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,390px),1fr)); gap: 12px; }
+    .shop-card { min-width: 0; padding: 16px; }
+    .shop-title { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+    .shop-title h3 { margin: 0; overflow-wrap: anywhere; font-size: 17px; }
+    .shop-id { margin-top: 4px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .badge { flex: 0 0 auto; padding: 5px 9px; border-radius: 999px; background: #d1fae5; color: #065f46; font-size: 11px; font-weight: 800; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.off { background: #fee2e2; color: #991b1b; }
+    .details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin: 16px 0; }
+    .detail { min-width: 0; padding: 10px; border: 1px solid #dbe3ec; border-radius: 9px; background: var(--subtle); }
+    .detail span { display: block; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .detail strong { display: block; margin-top: 4px; overflow-wrap: anywhere; font-size: 13px; }
+    .shop-actions { display: flex; flex-wrap: wrap; gap: 7px; padding-top: 12px; border-top: 1px solid #e2e8f0; }
+    .shop-actions .button { padding: 8px 10px; font-size: 12px; }
+    .notice { margin-bottom: 14px; padding: 12px 14px; border: 1px solid #93c5fd; border-radius: 9px; background: #eff6ff; color: #1e3a8a; }
+    .notice.error { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+    .notice[hidden] { display: none; }
+    .empty { grid-column: 1/-1; padding: 36px 16px; color: var(--muted); text-align: center; }
+    dialog { width: min(520px,calc(100% - 24px)); max-height: calc(100% - 24px); padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: 15px; color: var(--text); box-shadow: 0 22px 70px rgba(15,23,42,.25); }
+    dialog::backdrop { background: rgba(15,23,42,.6); }
+    .dialog-head,.dialog-body,.dialog-actions { padding: 18px 20px; }
+    .dialog-head { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #e2e8f0; }
+    .dialog-head h2 { margin: 0; font-size: 19px; }
+    .close-button { border: 0; background: transparent; color: var(--muted); font-size: 22px; }
+    .dialog-body { display: grid; gap: 14px; }
+    .field label { display: block; margin-bottom: 5px; color: #475569; font-size: 12px; font-weight: 800; }
+    .field-help { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #e2e8f0; }
+    .dialog-actions .button { min-width: 110px; }
+    .owner-email { overflow-wrap: anywhere; font-weight: 700; }
+    .history-list { display: grid; gap: 8px; }
+    .history-entry { padding: 11px; border: 1px solid #dbe3ec; border-radius: 9px; background: var(--subtle); }
+    .history-entry strong { display: block; }
+    .history-entry span { display: block; margin-top: 3px; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    a { color: #1d4ed8; }
+    @media(max-width:760px) {
+      body { padding: 12px; }
+      .topbar { align-items: start; flex-direction: column; padding: 15px; }
+      .stats { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+      .stat { padding: 13px; }
+      .stat strong { font-size: 21px; }
+      .toolbar { grid-template-columns: 1fr; }
+      .panel { padding: 12px; }
+      .shop-card { padding: 13px; }
     }
-
-    /* Thematic Accent Palettes */
-    body[data-theme="emerald"] { --accent: #059669; --accent-hover: #047857; --accent-soft: #d1fae5; --accent-soft-text: #065f46; }
-    body[data-theme="purple"]  { --accent: #7c3aed; --accent-hover: #6d28d9; --accent-soft: #ede9fe; --accent-soft-text: #5b21b6; }
-    body[data-theme="amber"]   { --accent: #d97706; --accent-hover: #b45309; --accent-soft: #fef3c7; --accent-soft-text: #92400e; }
-    body[data-theme="crimson"] { --accent: #dc2626; --accent-hover: #b91c1c; --accent-soft: #fee2e2; --accent-soft-text: #991b1b; }
-
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; margin: 0; padding: 0; }
-    body { background: var(--bg-body); padding: 12px; color: var(--text-main); transition: background 0.2s, color 0.2s; }
-    .container { max-width: 900px; margin: auto; background: var(--bg-card); border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.12); overflow: hidden; }
-
-    /* Top Theme & Install Strip */
-    .theme-toolbar { max-width: 900px; margin: 0 auto 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 10px; background: var(--bg-card); border-radius: 10px; border: 1px solid var(--border-light); }
-    .swatch-group { display: flex; align-items: center; gap: 6px; }
-    .swatch { width: 20px; height: 20px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border-color); cursor: pointer; }
-    .swatch.active { transform: scale(1.2); box-shadow: 0 0 0 2px var(--text-main); }
-    .theme-btn { background: var(--bg-subtle); color: var(--text-main); border: 1px solid var(--border-color); padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .install-btn { background: var(--accent); color: #fff; border: none; padding: 6px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; }
-
-    /* Header & Connection Pill */
-    .header { background: var(--header-bg); color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 3px solid var(--accent); }
-    .header h2 { font-size: 18px; }
-    .shop-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-    .status-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .pill { padding: 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-    .pill-online { background: #065f46; color: #d1fae5; }
-    .pill-offline { background: #991b1b; color: #fee2e2; }
-    .pill-queue { background: #92400e; color: #fef3c7; cursor: pointer; border: none; }
-    .btn-logout { background: #334155; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; }
-
-    /* Login, Admin Auth & Lock Screens */
-    .auth-box { max-width: 410px; margin: 25px auto; background: var(--bg-card); padding: 28px; border-radius: 12px; box-shadow: 0 6px 25px rgba(0,0,0,0.12); border: 1px solid var(--border-light); }
-    .auth-box h2 { margin-bottom: 6px; text-align: center; }
-    .auth-box p { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
-    .pw-wrap { position: relative; }
-    .pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
-    .admin-link-row { text-align: center; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-light); display: flex; flex-direction: column; gap: 10px; }
-    .link-btn { background: none; border: none; color: var(--text-muted); font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline; }
-    .lock-banner { background: #fef2f2; border: 2px solid #f87171; color: #991b1b; padding: 20px; border-radius: 10px; text-align: center; margin: 20px; }
-
-    /* Navigation Tabs */
-    .tabs { display: flex; background: var(--bg-tabs); }
-    .tab { flex: 1; padding: 14px 8px; border: none; background: none; font-weight: 600; cursor: pointer; color: var(--text-muted); font-size: 13px; }
-    .tab.active { background: var(--bg-card); color: var(--accent); border-bottom: 3px solid var(--accent); }
-    .panel { display: none; padding: 20px; }
-    .panel.active { display: block; }
-
-    /* Forms & Inputs */
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
-    .pos-entry-box { background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 8px; padding: 15px; margin-bottom: 18px; }
-    .grid-qty-amount { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: end; margin-top: 12px; }
-    label { display: block; font-size: 11px; font-weight: 700; margin-bottom: 5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
-    input, select, textarea { width: 100%; padding: 10px; border: 1.5px solid var(--border-color); border-radius: 6px; font-size: 14px; background: var(--bg-card); color: var(--text-main); font-family: inherit; }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-
-    /* Admin Toolbar */
-    .admin-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 16px 0 10px; }
-    .admin-search-input { flex: 1; min-width: 210px; padding: 9px 12px; border: 1.5px solid var(--border-color); border-radius: 6px; font-size: 13px; }
-    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-    .filter-pill { padding: 6px 11px; border: 1.5px solid var(--border-color); background: var(--bg-subtle); color: var(--text-main); border-radius: 20px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .filter-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
-
-    /* Buttons */
-    .btn { width: 100%; padding: 13px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; margin-top: 8px; font-size: 15px; }
-    .btn:hover { background: var(--accent-hover); }
-    .btn:disabled { background: #64748b; cursor: not-allowed; }
-    .btn-green { background: var(--success); }
-    .btn-green:hover { background: var(--success-hover); }
-    .btn-dark { background: #1e293b; }
-    .btn-add-cart { padding: 10px 18px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; height: 42px; white-space: nowrap; }
-    .btn-qty { flex: 1; padding: 5px 4px; background: var(--bg-tabs); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; }
-    .btn-remove { padding: 4px 9px; background: #fee2e2; color: #b91c1c; border: none; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-restock { padding: 6px 12px; background: var(--accent); color: #fff; border: none; border-radius: 5px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-sm { padding: 5px 9px; border: none; border-radius: 5px; font-size: 11px; font-weight: 700; cursor: pointer; margin-right: 4px; margin-bottom: 4px; }
-    .btn-sm-blue { background: var(--accent-soft); color: var(--accent-soft-text); }
-    .btn-sm-green { background: #d1fae5; color: #065f46; }
-    .btn-sm-red { background: #fee2e2; color: #991b1b; }
-
-    /* Cart & Tables */
-    .cart-box { border: 1.5px solid var(--border-light); border-radius: 8px; padding: 15px; background: var(--bg-subtle); margin-bottom: 18px; overflow-x: auto; }
-    .cart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .clear-cart-link { font-size: 12px; color: #ef4444; cursor: pointer; text-decoration: underline; background: none; border: none; }
-    .summary-box { background: var(--bg-subtle); border: 1.5px solid var(--accent); padding: 12px; border-radius: 6px; text-align: center; }
-    .stat-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
-    .card { background: var(--bg-subtle); border: 1px solid var(--border-light); padding: 15px; border-radius: 8px; text-align: center; }
-    .card h4 { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
-    .card p { font-size: 20px; font-weight: 700; color: var(--text-main); margin-top: 5px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; background: var(--bg-card); }
-    th, td { padding: 10px; border-bottom: 1px solid var(--border-light); text-align: left; }
-    th { background: var(--bg-subtle); }
-    .badge-low { background: #fee2e2; color: #b91c1c; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px; }
-    .badge-ok { background: #d1fae5; color: #065f46; padding: 3px 8px; border-radius: 12px; font-weight: 700; font-size: 11px; }
-    .alert { padding: 12px; border-radius: 6px; margin-bottom: 15px; display: none; font-size: 14px; }
-    .alert.show { display: block; background: var(--accent-soft); color: var(--accent-soft-text); }
-    .helper-hint { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
-    .hidden { display: none !important; }
-    @media(max-width:650px){ .grid-2, .grid-3, .grid-qty-amount, .stat-cards { grid-template-columns: 1fr; } }
-
-    /* Modal & Receipt */
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 16px; }
-    .modal-card { background: var(--bg-card); color: var(--text-main); border-radius: 12px; max-width: 420px; width: 100%; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.35); border: 1px solid var(--border-color); }
-    .receipt-paper { background: #fff; border: 1px dashed #94a3b8; padding: 16px; font-family: 'Courier New', monospace; font-size: 13px; color: #0f172a; line-height: 1.45; }
-    .receipt-line { display: flex; justify-content: space-between; }
-    .chart-box { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
-    canvas.pos-chart { width: 100%; height: 220px; display: block; }
-
-    @media print {
-      body * { visibility: hidden !important; }
-      #receiptPrintArea, #receiptPrintArea * { visibility: visible !important; }
-      #receiptPrintArea { position: fixed; left: 0; top: 0; width: 80mm; border: none; padding: 4mm; }
+    @media(max-width:380px) {
+      .details { grid-template-columns: 1fr; }
+      .shop-actions .button { flex: 1 1 100%; }
     }
   </style>
+  <script defer crossorigin="anonymous" src="https://famous-coyote-5500.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
+  <script
+    id="clerk-js"
+    defer
+    crossorigin="anonymous"
+    data-clerk-publishable-key="pk_test_ZmFtb3VzLWNveW90ZS01NTAwLmNsZXJrLmFjY291bnRzLmRldiQ"
+    src="https://famous-coyote-5500.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"
+  ></script>
 </head>
 <body>
-<!-- ==================== THEME & APP INSTALL BAR ==================== -->
-<div class="theme-toolbar">
-  <div class="swatch-group">
-    <span style="font-size:11px; font-weight:700; color:var(--text-muted);">THEME:</span>
-    <button type="button" class="swatch active" data-t="ocean" style="background:#2563eb;" title="Ocean Blue" onclick="setColorTheme('ocean', this)"></button>
-    <button type="button" class="swatch" data-t="emerald" style="background:#059669;" title="Emerald" onclick="setColorTheme('emerald', this)"></button>
-    <button type="button" class="swatch" data-t="purple" style="background:#7c3aed;" title="Royal Purple" onclick="setColorTheme('purple', this)"></button>
-    <button type="button" class="swatch" data-t="amber" style="background:#d97706;" title="Sunset Amber" onclick="setColorTheme('amber', this)"></button>
-    <button type="button" class="swatch" data-t="crimson" style="background:#dc2626;" title="Crimson" onclick="setColorTheme('crimson', this)"></button>
-    <button type="button" id="darkModeBtn" class="theme-btn" onclick="toggleDarkMode()">🌙 Dark</button>
-  </div>
-</div>
-
-
-<div id="adminLoginView" class="auth-box">
-  <h2>🔑 Super-Admin Portal</h2>
-  <p>Manage enrolled shops, onboarding & maintenance plans</p>
-  <form onsubmit="handleAdminLogin(event)">
-    <div style="margin-bottom:16px;">
-      <label>Master Admin Key</label>
-      <div class="pw-wrap">
-        <input type="password" id="masterAdminKeyInput" placeholder="Enter Master Admin Key" required>
-        <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('masterAdminKeyInput', this)">Show</button>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">D</span>
+        <div><h1>DukaPulse Admin</h1><p>Subscriptions, verified payments, and shop accounts</p></div>
       </div>
-    </div>
-    <button type="submit" id="adminLoginBtn" class="btn btn-dark">Access Admin Console</button>
-    <p id="adminLoginError" style="color:#ef4444; margin-top:12px; font-weight:600;"></p>
-  </form>
-</div>
-
-
-<div id="adminDashboardView" class="container hidden">
-  <div class="header">
-    <div>
-      <h2>🔑 DukaPulse Admin Console</h2>
-      <div class="shop-meta">Master Client Registry & Subscription Manager</div>
-    </div>
-    <div class="status-bar">
-      <button class="btn-logout" onclick="refreshAdminShops()">🔄 Refresh</button>
-      <button class="btn-logout" onclick="exitAdminPortal()">Exit Admin</button>
-    </div>
-  </div>
-
-  <div style="padding:20px;">
-    <div id="adminAlert" class="alert"></div>
-
-    <div class="tabs" style="border-radius:8px; overflow:hidden; margin-bottom:18px;">
-      <button type="button" class="tab active" id="btnAdminTabShops" onclick="showAdminSubTab('adminTabShops', this)">🏪 Shops & Billing</button>
-      <button type="button" class="tab" id="btnAdminTabAnalytics" onclick="showAdminSubTab('adminTabAnalytics', this)">📊 Top Performing Shops</button>
-      <button type="button" class="tab" id="btnAdminTabOutreach" onclick="showAdminSubTab('adminTabOutreach', this)">✉️ Financial Advisory</button>
-    </div>
-
-    <!-- SUB-TAB 1: SHOPS & BILLING -->
-    <div id="adminTabShops" class="admin-subpanel">
-      <div class="pos-entry-box">
-        <h4 style="margin-bottom:12px;">➕ Onboard New Shopkeeper</h4>
-        <form onsubmit="adminCreateShop(event)">
-          <div class="grid-2">
-            <div>
-              <label>Shop Name *</label>
-              <input type="text" id="newShopName" placeholder="e.g. Kangaru Mini-Mart" required>
-            </div>
-            <div>
-              <label>Shop Login Username (Optional)</label>
-              <input type="text" id="newShopUsername" placeholder="e.g. kangaru_mart">
-            </div>
-          </div>
-          <div class="grid-3">
-            <div>
-              <label>Owner Full Name</label>
-              <input type="text" id="newOwnerName" placeholder="e.g. Peter Kamau">
-            </div>
-            <div>
-              <label>Owner Phone</label>
-              <input type="text" id="newOwnerPhone" placeholder="+2547...">
-            </div>
-            <div>
-              <label>Owner Email (For Alerts)</label>
-              <input type="email" id="newOwnerEmail" placeholder="shop@gmail.com">
-            </div>
-          </div>
-          <div class="grid-2">
-            <div>
-              <label>Password (Letters, Numbers & Symbols) *</label>
-              <input type="text" id="newCashierPin" placeholder="e.g. Kangaru@2026!" required>
-            </div>
-            <div>
-              <label>Subscription Expiry Date *</label>
-              <input type="date" id="newExpiryDate" required>
-            </div>
-          </div>
-          <button type="submit" id="createShopBtn" class="btn btn-green">🚀 Create Shop & Generate DB</button>
-        </form>
+      <div id="topActions" class="top-actions" hidden>
+        <a class="button secondary" href="./index.html?mode=sign-up">Invite a shop owner</a>
+        <button id="refreshButton" class="button secondary" type="button">Refresh</button>
+        <button id="signOutButton" class="button secondary" type="button">Sign out</button>
       </div>
+    </header>
 
-      <div class="admin-toolbar">
-        <h4>📋 Enrolled Shops (<span id="adminShopCount">0</span>)</h4>
-        <input type="text" id="adminSearchInput" class="admin-search-input" placeholder="🔍 Search Shop ID, Username, Name, Owner, or Phone..." oninput="applyAdminFilters()">
-        <div class="filter-pills" id="adminFilterPills">
-          <button type="button" class="filter-pill active" data-filter="ALL" onclick="setAdminStatusFilter('ALL', this)">All (<span id="countAll">0</span>)</button>
-          <button type="button" class="filter-pill" data-filter="ACTIVE" onclick="setAdminStatusFilter('ACTIVE', this)">Active (<span id="countActive">0</span>)</button>
-          <button type="button" class="filter-pill" data-filter="EXPIRING" onclick="setAdminStatusFilter('EXPIRING', this)">⏳ Expiring Soon (<span id="countExpiring">0</span>)</button>
-          <button type="button" class="filter-pill" data-filter="SUSPENDED" onclick="setAdminStatusFilter('SUSPENDED', this)">🔒 Suspended / Expired (<span id="countSuspended">0</span>)</button>
+    <section id="authCard" class="auth-card">
+      <h2>Administrator sign in</h2>
+      <p class="muted">Sign in with your DukaPulse Clerk account. Admin privileges are checked by the Worker; signing in alone does not grant access.</p>
+      <div id="authNotice" class="notice error" role="alert" hidden></div>
+      <div id="clerkSignIn"></div>
+    </section>
+
+    <section id="dashboard" class="dashboard" hidden>
+      <div class="dashboard-head">
+        <div><h2>Shop accounts</h2><p class="muted">Manually record verified subscription payments. Archiving blocks cloud access but preserves the Clerk login and shop records.</p></div>
+      </div>
+      <div id="dashboardNotice" class="notice" role="status" hidden></div>
+      <div class="stats">
+        <div class="stat"><span>Total shops</span><strong id="totalCount">0</strong></div>
+        <div class="stat"><span>Paid / active</span><strong id="activeCount">0</strong></div>
+        <div class="stat"><span>Expiring soon</span><strong id="expiringCount">0</strong></div>
+        <div class="stat"><span>No payment record</span><strong id="unverifiedCount">0</strong></div>
+        <div class="stat"><span>Suspended / expired / archived</span><strong id="inactiveCount">0</strong></div>
+      </div>
+      <section class="panel">
+        <div class="toolbar">
+          <input id="shopSearch" type="search" placeholder="Search shops, usernames, or Clerk IDs" aria-label="Search shops">
+          <select id="shopFilter" aria-label="Filter shops">
+            <option value="all">All shops</option>
+            <option value="active">Active</option>
+            <option value="expiring">Expiring soon</option>
+            <option value="unverified">No payment record</option>
+            <option value="inactive">Suspended, expired, archived</option>
+          </select>
+          <span id="shopCount" class="muted"></span>
         </div>
-      </div>
+        <div id="shopGrid" class="shop-grid"></div>
+      </section>
+    </section>
+  </main>
 
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Shop ID / Username & Name</th>
-              <th>Owner / Password</th>
-              <th>Status</th>
-              <th>Expiry Date</th>
-              <th>Last Sync</th>
-              <th>Quick Controls</th>
-            </tr>
-          </thead>
-          <tbody id="adminShopsTableBody">
-            <tr><td colspan="6" style="text-align:center;color:var(--text-muted);">Loading shops...</td></tr>
-          </tbody>
-        </table>
+  <dialog id="paymentDialog" aria-labelledby="paymentTitle">
+    <form id="paymentForm">
+      <div class="dialog-head">
+        <h2 id="paymentTitle">Record verified payment</h2>
+        <button class="close-button" type="button" aria-label="Close" data-close="paymentDialog">×</button>
       </div>
+      <div class="dialog-body">
+        <input id="paymentShopId" type="hidden">
+        <p id="paymentShopName" class="muted"></p>
+        <div class="notice">Only record payments after checking the M-Pesa transaction or other proof yourself. This does not verify payments automatically.</div>
+        <div class="field"><label for="paymentPlan">Package</label><select id="paymentPlan" required><option value="basic">Basic - KSh 1,500/month</option><option value="premium">Premium - KSh 2,500/month</option></select></div>
+        <div class="field"><label for="paymentAmount">Amount received (KSh)</label><input id="paymentAmount" type="number" min="1" max="1000000000" step="0.01" required></div>
+        <div class="field"><label for="paymentMethod">Payment method</label><select id="paymentMethod" required><option>M-Pesa</option><option>Cash</option><option>Bank transfer</option><option>Other</option></select></div>
+        <div class="field"><label for="paymentReference">Transaction/reference (optional)</label><input id="paymentReference" maxlength="120" autocomplete="off"></div>
+        <div class="field"><label for="paidAt">Date received</label><input id="paidAt" type="date" required></div>
+        <div class="field"><label for="expiryDate">Subscription valid through</label><input id="expiryDate" type="date" required></div>
+      </div>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" data-close="paymentDialog">Cancel</button>
+        <button id="savePaymentButton" class="button" type="submit">Record payment</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ownerDialog" aria-labelledby="ownerTitle">
+    <div class="dialog-head">
+      <h2 id="ownerTitle">Password reset help</h2>
+      <button class="close-button" type="button" aria-label="Close" data-close="ownerDialog">×</button>
     </div>
-
-    <!-- SUB-TAB 2: TOP PERFORMING SHOPS -->
-    <div id="adminTabAnalytics" class="admin-subpanel hidden">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-        <h4>📈 7-Day Network Performance (<span id="netAnalyticsTime">--</span>)</h4>
-        <button type="button" class="btn-sm btn-sm-blue" onclick="loadNetworkAnalytics(true)">🔄 Recalculate Live</button>
-      </div>
-      <div class="stat-cards">
-        <div class="card"><h4>Today's Network Sales</h4><p id="netTodayRev" style="color:var(--accent);">0.00</p></div>
-        <div class="card"><h4>7-Day Total Sales</h4><p id="net7dRev">0.00</p></div>
-        <div class="card"><h4>7-Day Net Profit</h4><p id="net7dProfit" style="color:#059669;">0.00</p></div>
-      </div>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr><th>Rank</th><th>Shop</th><th>Today Sales</th><th>7-Day Sales</th><th>7-Day Profit</th><th>Receipts</th><th>Outreach</th></tr>
-          </thead>
-          <tbody id="adminLeaderboardBody">
-            <tr><td colspan="7" style="text-align:center;color:var(--text-muted);">Tap "Top Performing Shops" to load analytics...</td></tr>
-          </tbody>
-        </table>
-      </div>
+    <div class="dialog-body">
+      <p id="ownerDetails" class="muted">Loading owner details...</p>
+      <p class="muted">For security, an administrator does not set or view the owner's password. Ask the owner to open DukaPulse sign in, choose <strong>Forgot password?</strong>, and complete Clerk's reset flow.</p>
+      <a id="signInLink" href="./index.html?mode=sign-in" target="_blank" rel="noopener">Open DukaPulse sign-in</a>
     </div>
-
-    <!-- SUB-TAB 3: FINANCIAL ADVISORY -->
-    <div id="adminTabOutreach" class="admin-subpanel hidden">
-      <div class="pos-entry-box">
-        <h4 style="margin-bottom:10px;">📊 Generate Shop Financial Analysis & Recommendations</h4>
-        <div class="grid-2">
-          <div>
-            <label>1. Select Shopkeeper</label>
-            <select id="advisoryShopSelect" onchange="fetchShopAdvisoryDraft()"><option value="">-- Select a Shop --</option></select>
-          </div>
-          <div>
-            <label>2. Quick Recommendation Template</label>
-            <select id="advisoryTemplateSelect" onchange="applyAdvisoryTemplate()">
-              <option value="weekly_review">Weekly Financial Health & Growth Review</option>
-              <option value="restock_focus">Low-Stock & Fast-Mover Restock Advisory</option>
-              <option value="inactive_nudge">Re-Engagement & POS Sync Check-In</option>
-            </select>
-          </div>
-        </div>
-        <div id="advisoryContactSummary" class="helper-hint" style="margin-bottom:12px; font-size:12px;">
-          Select a shop above to auto-load their 7-day revenue, profit margin, and contact details.
-        </div>
-        <div style="margin-bottom:12px;"><label>Email Subject</label><input type="text" id="advisorySubject" placeholder="Subject line..."></div>
-        <div style="margin-bottom:12px;"><label>Advisory Message</label><textarea id="advisoryBody" rows="8"></textarea></div>
-        <div class="grid-2">
-          <button type="button" id="sendAdvisoryEmailBtn" class="btn btn-green" onclick="sendAdvisoryEmailNow()">📧 Send via Email</button>
-          <button type="button" id="sendAdvisoryWaBtn" class="btn btn-dark" onclick="openAdvisoryWhatsApp()">💬 Send via WhatsApp</button>
-        </div>
-      </div>
+    <div class="dialog-actions">
+      <button id="copyResetButton" class="button secondary" type="button">Copy instructions</button>
+      <button class="button" type="button" data-close="ownerDialog">Done</button>
     </div>
-  </div>
-</div>
+  </dialog>
 
-<!-- ==================== VIEW 4: MAIN SHOPKEEPER POS APP ==================== -->
+  <dialog id="historyDialog" aria-labelledby="historyTitle">
+    <div class="dialog-head">
+      <h2 id="historyTitle">Subscription payment history</h2>
+      <button class="close-button" type="button" aria-label="Close" data-close="historyDialog">×</button>
+    </div>
+    <div id="paymentHistoryBody" class="dialog-body"></div>
+    <div class="dialog-actions">
+      <button class="button" type="button" data-close="historyDialog">Done</button>
+    </div>
+  </dialog>
 
-<script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbyM0xc0JwL1UNwBn1IICSH5TxiZLDDPamnQE_ecTzi-jlXTrHqWolSS7i8qYyq21J7j/exec";
+  <script>
+    const $ = id => document.getElementById(id);
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[char]));
+    let shops = [];
+    let mountedSignIn = false;
+    let currentOwner = null;
 
-  const STORAGE_KEYS = { DARK_MODE: "pos_ui_dark_mode", COLOR_THEME: "pos_ui_color_theme" };
-  let activeAdminKey = "", allAdminShops = [], activeAdminFilter = "ALL", activeAdvisoryData = null;
-  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-  async function api(body) {
-    const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
-    return res.json();
-  }
-  function initThemePreferences() {
-    const isDark = localStorage.getItem(STORAGE_KEYS.DARK_MODE) === "1";
-    const savedTheme = localStorage.getItem(STORAGE_KEYS.COLOR_THEME) || "ocean";
-    if (isDark) {
-      document.body.classList.add("dark-mode");
-      document.getElementById("darkModeBtn").textContent = "☀️ Light";
-    }
-    document.body.setAttribute("data-theme", savedTheme);
-    document.querySelectorAll(".swatch").forEach(s => {
-      s.classList.toggle("active", s.dataset.t === savedTheme);
-    });
-  }
-  function toggleDarkMode() {
-    const isDark = document.body.classList.toggle("dark-mode");
-    localStorage.setItem(STORAGE_KEYS.DARK_MODE, isDark ? "1" : "0");
-    document.getElementById("darkModeBtn").textContent = isDark ? "☀️ Light" : "🌙 Dark";
-  }
-  function setColorTheme(themeName, swatchEl) {
-    document.body.setAttribute("data-theme", themeName);
-    localStorage.setItem(STORAGE_KEYS.COLOR_THEME, themeName);
-    document.querySelectorAll(".swatch").forEach(s => s.classList.remove("active"));
-    if (swatchEl) swatchEl.classList.add("active");
-  }
-  function togglePasswordVisibility(inputId, btnEl) {
-    const inp = document.getElementById(inputId);
-    if (!inp) return;
-    if (inp.type === "password") {
-      inp.type = "text";
-      btnEl.textContent = "Hide";
-    } else {
-      inp.type = "password";
-      btnEl.textContent = "Show";
-    }
-  }
-
-  function showView(id) {
-    ["adminLoginView", "adminDashboardView"].forEach(v => { const el = document.getElementById(v); if (el) el.classList.toggle("hidden", v !== id); });
-    window.scrollTo(0, 0);
-  }
-  function setDefaultNewExpiryDate() {
-    const d = new Date();
-    d.setDate(d.getDate() + 30);
-    const pad = n => String(n).padStart(2, "0");
-    document.getElementById("newExpiryDate").value = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  }
-
-  async function handleAdminLogin(e) {
-    e.preventDefault();
-    if (!navigator.onLine) {
-      document.getElementById("adminLoginError").textContent = "Internet connection required for Admin Console.";
-      return;
+    function showNotice(id, message, error = false) {
+      const notice = $(id);
+      notice.textContent = message;
+      notice.classList.toggle("error", error);
+      notice.hidden = !message;
     }
 
-    const key = document.getElementById("masterAdminKeyInput").value.trim();
-    const errEl = document.getElementById("adminLoginError");
-    const btn = document.getElementById("adminLoginBtn");
-
-    errEl.textContent = "";
-    btn.disabled = true;
-    btn.textContent = "Verifying Key...";
-
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "admin_list_shops", adminKey: key })
+    async function waitForClerk() {
+      if (window.Clerk) return true;
+      const script = $("clerk-js");
+      if (!script) return false;
+      await new Promise(resolve => {
+        script.addEventListener("load", resolve, { once: true });
+        script.addEventListener("error", resolve, { once: true });
+        setTimeout(resolve, 8000);
       });
-      const data = await res.json();
+      return Boolean(window.Clerk);
+    }
 
-      if (!data.ok) {
-        errEl.textContent = data.error || "Invalid Master Admin Key.";
+    async function adminRequest(body) {
+      const token = await window.Clerk.session.getToken();
+      if (!token) throw new Error("Your Clerk session has expired. Sign in again.");
+      const response = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
+        body: JSON.stringify(body)
+      });
+      let data;
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error("The admin service returned an invalid response.");
+      }
+      if (!response.ok || !data.ok) throw new Error(data.error || "Admin request failed.");
+      return data;
+    }
+
+    function lifecycle(shop) {
+      if (shop.archived) return "ARCHIVED";
+      if (!shop.lastPayment) return "UNVERIFIED";
+      if (String(shop.planStatus).toUpperCase() !== "ACTIVE") return "SUSPENDED";
+      const today = new Date().toISOString().slice(0, 10);
+      if (shop.expiryDate && shop.expiryDate < today) return "EXPIRED";
+      if (shop.expiryDate) {
+        const days = Math.round((new Date(`${shop.expiryDate}T00:00:00Z`) - new Date(`${today}T00:00:00Z`)) / 86400000);
+        if (days >= 0 && days <= 3) return "EXPIRING";
+      }
+      return "ACTIVE";
+    }
+
+    function lifecycleLabel(state) {
+      if (state === "EXPIRING") return "EXPIRING SOON";
+      if (state === "UNVERIFIED") return "NO PAYMENT RECORD";
+      return state;
+    }
+
+    function updateSummary() {
+      const states = shops.map(lifecycle);
+      $("totalCount").textContent = shops.length;
+      $("activeCount").textContent = states.filter(state => state === "ACTIVE" || state === "EXPIRING").length;
+      $("expiringCount").textContent = states.filter(state => state === "EXPIRING").length;
+      $("unverifiedCount").textContent = states.filter(state => state === "UNVERIFIED").length;
+      $("inactiveCount").textContent = states.filter(state => ["SUSPENDED", "EXPIRED", "ARCHIVED"].includes(state)).length;
+    }
+
+    function renderShops() {
+      updateSummary();
+      const query = $("shopSearch").value.trim().toLowerCase();
+      const filter = $("shopFilter").value;
+      const filtered = shops.filter(shop => {
+        const state = lifecycle(shop);
+        if (filter === "active" && !["ACTIVE", "EXPIRING"].includes(state)) return false;
+        if (filter === "expiring" && state !== "EXPIRING") return false;
+        if (filter === "unverified" && state !== "UNVERIFIED") return false;
+        if (filter === "inactive" && !["SUSPENDED", "EXPIRED", "ARCHIVED"].includes(state)) return false;
+        const haystack = `${shop.shopId} ${shop.shopName} ${shop.username}`.toLowerCase();
+        return !query || haystack.includes(query);
+      });
+      $("shopCount").textContent = `${filtered.length} of ${shops.length}`;
+      if (!filtered.length) {
+        $("shopGrid").innerHTML = `<div class="empty">No matching shops found.</div>`;
         return;
       }
-
-      activeAdminKey = data.adminToken || key;
-      if (data.adminToken) { try { sessionStorage.setItem("pos_admin_token", data.adminToken); } catch (e) {} }
-      allAdminShops = data.shops || [];
-      document.getElementById("masterAdminKeyInput").value = "";
-      renderAdminShopsTable(allAdminShops);
-      populateAdvisoryShopDropdown();
-      showView("adminDashboardView");
-    } catch (err) {
-      errEl.textContent = "Network error connecting to backend.";
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "Access Admin Console";
-    }
-  }
-
-  async function restoreAdminSession() {
-    let tok = "";
-    try { tok = sessionStorage.getItem("pos_admin_token") || ""; } catch (e) {}
-    if (!tok || !navigator.onLine) return false;
-    showView("");   // blank screen while we check, so the login page doesn't flash
-    try {
-      const d = await api({ action: "admin_list_shops", adminKey: tok });
-      if (d.ok) {
-        activeAdminKey = d.adminToken || tok;
-        try { sessionStorage.setItem("pos_admin_token", activeAdminKey); } catch (e) {}
-        allAdminShops = d.shops || [];
-        renderAdminShopsTable(allAdminShops);
-        populateAdvisoryShopDropdown();
-        showView("adminDashboardView");
-        return true;
-      }
-    } catch (e) {}
-    try { sessionStorage.removeItem("pos_admin_token"); } catch (e) {}
-    return false;
-  }
-
-  function exitAdminPortal() {
-    activeAdminKey = "";
-    try { sessionStorage.removeItem("pos_admin_token"); } catch (e) {}
-    showView("adminLoginView");
-  }
-
-  async function refreshAdminShops() {
-    if (!activeAdminKey) return;
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "admin_list_shops", adminKey: activeAdminKey })
-      });
-      const data = await res.json();
-      if (data.ok) {
-        allAdminShops = data.shops || [];
-        renderAdminShopsTable(allAdminShops);
-        populateAdvisoryShopDropdown();
-        showAdminAlert("🔄 Shop registry refreshed.");
-      }
-    } catch (e) {
-      alert("Failed to refresh shop list.");
-    }
-  }
-
-  async function adminCreateShop(e) {
-    e.preventDefault();
-    const btn = document.getElementById("createShopBtn");
-    btn.disabled = true;
-    btn.textContent = "Creating Shop...";
-
-    try {
-      const payload = {
-        shopName: document.getElementById("newShopName").value,
-        username: document.getElementById("newShopUsername").value.trim(),
-        ownerName: document.getElementById("newOwnerName").value,
-        ownerPhone: document.getElementById("newOwnerPhone").value,
-        ownerEmail: document.getElementById("newOwnerEmail").value,
-        cashierPin: document.getElementById("newCashierPin").value,
-        expiryDate: document.getElementById("newExpiryDate").value
-      };
-
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "admin_create_shop", adminKey: activeAdminKey, payload })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert("❌ " + data.error);
-
-      e.target.reset();
-      setDefaultNewExpiryDate();
-      allAdminShops = data.shops || [];
-      renderAdminShopsTable(allAdminShops);
-      populateAdvisoryShopDropdown();
-
-      showAdminAlert(`✅ Enrolled ${data.created.shopName}! ID: ${data.created.shopId} | Password: ${data.created.pin}`);
-    } catch (err) {
-      alert("❌ Network error creating shop.");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "🚀 Create Shop & Generate DB";
-    }
-  }
-
-  async function adminUpdateShop(shopId, updates) {
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "admin_update_shop", adminKey: activeAdminKey, payload: { shopId, ...updates } })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert("❌ " + data.error);
-
-      allAdminShops = data.shops || [];
-      renderAdminShopsTable(allAdminShops);
-      showAdminAlert("✅ " + data.message);
-    } catch (e) {
-      alert("❌ Network error updating shop.");
-    }
-  }
-
-  async function adminDeleteShop(shopId, shopName) {
-    const confirmation = prompt(`⚠️ PERMANENT ACTION:\nType "${shopId}" below to delete "${shopName}" and move its spreadsheet to Trash:`);
-    if (confirmation === null) return;
-    if (confirmation.trim().toUpperCase() !== shopId.toUpperCase()) {
-      return alert("❌ Deletion cancelled — Shop ID did not match.");
-    }
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "admin_delete_shop", adminKey: activeAdminKey, payload: { shopId } })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert("❌ " + data.error);
-
-      allAdminShops = data.shops || [];
-      renderAdminShopsTable(allAdminShops);
-      populateAdvisoryShopDropdown();
-      showAdminAlert("🗑️ " + data.message);
-    } catch (e) {
-      alert("❌ Network error deleting shop.");
-    }
-  }
-
-  function extendShop30Days(shopId, currentExpiry) {
-    const base = currentExpiry && currentExpiry > localDate()
-      ? new Date(currentExpiry + "T00:00:00") : new Date();
-    base.setDate(base.getDate() + 30);
-    const pad = n => String(n).padStart(2, "0");
-    const nextDate = `${base.getFullYear()}-${pad(base.getMonth() + 1)}-${pad(base.getDate())}`;
-    if (confirm(`Extend ${shopId} subscription by 30 days to ${nextDate}?`)) {
-      adminUpdateShop(shopId, { expiryDate: nextDate, planStatus: "ACTIVE" });
-    }
-  }
-
-  function promptCustomExpiry(shopId, currentExpiry) {
-    const newDate = prompt(`Enter new Expiry Date for ${shopId} (YYYY-MM-DD):`, currentExpiry);
-    if (!newDate) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(newDate.trim())) return alert("Use YYYY-MM-DD format.");
-    adminUpdateShop(shopId, { expiryDate: newDate.trim() });
-  }
-
-  function promptResetPassword(shopId, shopName) {
-    const newPw = prompt(`Enter new Password for ${shopName} (${shopId}) (letters, numbers & symbols allowed, min 4 chars):`, "");
-    if (newPw === null || !newPw.trim()) return;
-    const cleanPw = newPw.trim();
-    if (cleanPw.length < 4) return alert("❌ Password must be at least 4 characters.");
-    adminUpdateShop(shopId, { cashierPin: cleanPw });
-  }
-
-  function setAdminStatusFilter(filterKey, btnEl) {
-    activeAdminFilter = filterKey;
-    document.querySelectorAll("#adminFilterPills .filter-pill").forEach(b => b.classList.remove("active"));
-    if (btnEl) btnEl.classList.add("active");
-    applyAdminFilters();
-  }
-
-  function getShopLifecycleState(shop, todayStr) {
-    if (shop.planStatus !== "ACTIVE") return "SUSPENDED";
-    if (shop.expiryDate && todayStr > shop.expiryDate) return "EXPIRED";
-    if (shop.expiryDate) {
-      const daysLeft = Math.round((new Date(shop.expiryDate + "T00:00:00Z") - new Date(todayStr + "T00:00:00Z")) / 86400000);
-      if (daysLeft >= 0 && daysLeft <= 3) return "EXPIRING";
-    }
-    return "ACTIVE";
-  }
-
-  function renderAdminShopsTable(shops) {
-    allAdminShops = Array.isArray(shops) ? shops : [];
-    const todayStr = localDate();
-    let cActive = 0, cExpiring = 0, cSuspended = 0;
-    allAdminShops.forEach(s => {
-      const state = getShopLifecycleState(s, todayStr);
-      if (state === "SUSPENDED" || state === "EXPIRED") cSuspended++;
-      else if (state === "EXPIRING") { cActive++; cExpiring++; }
-      else cActive++;
-    });
-    document.getElementById("countAll").textContent = allAdminShops.length;
-    document.getElementById("countActive").textContent = cActive;
-    document.getElementById("countExpiring").textContent = cExpiring;
-    document.getElementById("countSuspended").textContent = cSuspended;
-    applyAdminFilters();
-  }
-
-  function applyAdminFilters() {
-    const tbody = document.getElementById("adminShopsTableBody");
-    const query = (document.getElementById("adminSearchInput")?.value || "").trim().toLowerCase();
-    const todayStr = localDate();
-
-    const filtered = allAdminShops.filter(s => {
-      const state = getShopLifecycleState(s, todayStr);
-      if (activeAdminFilter === "ACTIVE" && (state === "SUSPENDED" || state === "EXPIRED")) return false;
-      if (activeAdminFilter === "EXPIRING" && state !== "EXPIRING") return false;
-      if (activeAdminFilter === "SUSPENDED" && state !== "SUSPENDED" && state !== "EXPIRED") return false;
-      if (query) {
-        const haystack = `${s.shopId} ${s.username || ""} ${s.shopName} ${s.ownerName} ${s.ownerPhone}`.toLowerCase();
-        if (!haystack.includes(query)) return false;
-      }
-      return true;
-    });
-
-    document.getElementById("adminShopCount").textContent = `${filtered.length} of ${allAdminShops.length}`;
-    if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);">No matching shops found.</td></tr>`;
-      return;
+      $("shopGrid").innerHTML = filtered.map(shop => {
+        const state = lifecycle(shop);
+        const badgeClass = state === "ACTIVE" ? "" : ["EXPIRING", "UNVERIFIED"].includes(state) ? "warn" : "off";
+        const payment = shop.lastPayment;
+        const statusAction = String(shop.planStatus).toUpperCase() === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
+        const statusLabel = statusAction === "ACTIVE" ? "Reactivate subscription" : "Suspend subscription";
+        return `<article class="shop-card">
+          <div class="shop-title">
+            <div><h3>${esc(shop.shopName)}</h3><div class="shop-id">${esc(shop.shopId)}${shop.username ? ` · @${esc(shop.username)}` : ""}</div></div>
+            <span class="badge ${badgeClass}">${esc(lifecycleLabel(state))}</span>
+          </div>
+          <div class="details">
+            <div class="detail"><span>Package</span><strong>${esc(String(shop.plan).toUpperCase())}</strong></div>
+            <div class="detail"><span>Valid through</span><strong>${esc(shop.expiryDate || "Not set")}</strong></div>
+            <div class="detail"><span>Last recorded payment</span><strong>${payment ? `${esc(payment.currency || "KSh")} ${Number(payment.amount).toLocaleString()} · ${esc(payment.paidAt)}` : "No payment recorded"}</strong></div>
+            <div class="detail"><span>Payment proof</span><strong>${payment ? `${esc(payment.method)}${payment.reference ? ` · ${esc(payment.reference)}` : ""}` : "—"}</strong></div>
+          </div>
+          <div class="shop-actions">
+            <button class="button" type="button" data-action="payment" data-id="${esc(shop.shopId)}" ${shop.archived ? "disabled" : ""}>Record payment</button>
+            <button class="button secondary" type="button" data-action="history" data-id="${esc(shop.shopId)}">Payment history</button>
+            <button class="button secondary" type="button" data-action="status" data-id="${esc(shop.shopId)}" data-status="${statusAction}" ${shop.archived ? "disabled" : ""}>${statusLabel}</button>
+            <button class="button secondary" type="button" data-action="password" data-id="${esc(shop.shopId)}">Password reset help</button>
+            <button class="button ${shop.archived ? "secondary" : "danger"}" type="button" data-action="${shop.archived ? "restore" : "archive"}" data-id="${esc(shop.shopId)}">${shop.archived ? "Restore account" : "Archive account"}</button>
+          </div>
+        </article>`;
+      }).join("");
     }
 
-    tbody.innerHTML = filtered.map(s => {
-      const state = getShopLifecycleState(s, todayStr);
-      const isSuspended = s.planStatus !== "ACTIVE";
-      const badgeClass = (state === "SUSPENDED" || state === "EXPIRED") ? "badge-low" : "badge-ok";
-      const badgeLabel = state === "EXPIRING" ? "EXPIRING SOON" : state;
-      const toggleTarget = isSuspended ? "ACTIVE" : "SUSPENDED";
-      const toggleBtnClass = isSuspended ? "btn-sm-green" : "btn-sm-red";
-      const toggleBtnLabel = isSuspended ? "▶ Activate" : "⏸ Suspend";
-
-      return `
-        <tr>
-          <td>
-            <strong>${esc(s.shopId)}</strong> ${s.username ? `<small style="color:var(--accent);">(@${esc(s.username)})</small>` : ""}<br>
-            <span style="font-size:12px;">${esc(s.shopName)}</span>
-          </td>
-          <td>
-            <span style="font-size:12px;">${esc(s.ownerName || "--")} (${esc(s.ownerPhone || "No phone")})</span><br>
-            <small style="color:var(--text-muted);">Pass: <strong>🔒 hashed</strong></small>
-          </td>
-          <td><span class="${badgeClass}">${badgeLabel}</span></td>
-          <td><strong>${s.expiryDate || "--"}</strong></td>
-          <td style="font-size:11px; color:var(--text-muted);">${s.lastSync}</td>
-          <td>
-            <button type="button" class="btn-sm btn-sm-blue" onclick="extendShop30Days('${s.shopId}', '${s.expiryDate}')">+30 Days</button>
-            <button type="button" class="btn-sm btn-sm-blue" onclick="promptCustomExpiry('${s.shopId}', '${s.expiryDate}')">Set Date</button>
-            <button type="button" class="btn-sm btn-sm-blue" data-id="${esc(s.shopId)}" data-name="${esc(s.shopName)}" onclick="promptResetPassword(this.dataset.id, this.dataset.name)">🔑 Password</button>
-            <button type="button" class="btn-sm ${toggleBtnClass}" onclick="adminUpdateShop('${s.shopId}', { planStatus: '${toggleTarget}' })">${toggleBtnLabel}</button>
-            <button type="button" class="btn-sm btn-sm-red" data-id="${esc(s.shopId)}" data-name="${esc(s.shopName)}" onclick="adminDeleteShop(this.dataset.id, this.dataset.name)">🗑 Delete</button>
-          </td>
-        </tr>
-      `;
-    }).join("");
-  }
-
-  function showAdminAlert(msg) {
-    const box = document.getElementById("adminAlert");
-    box.textContent = msg;
-    box.classList.add("show");
-    setTimeout(() => box.classList.remove("show"), 6000);
-  }
-
-  function showAdminSubTab(panelId, btnEl) {
-    document.querySelectorAll(".admin-subpanel").forEach(p => p.classList.add("hidden"));
-    document.querySelectorAll("#adminDashboardView .tabs .tab").forEach(t => t.classList.remove("active"));
-    document.getElementById(panelId).classList.remove("hidden");
-    if (btnEl) btnEl.classList.add("active");
-    if (panelId === "adminTabAnalytics") loadNetworkAnalytics(false);
-    if (panelId === "adminTabOutreach") populateAdvisoryShopDropdown();
-  }
-
-  async function loadNetworkAnalytics(forceRefresh) {
-    if (!activeAdminKey) return;
-    const tbody = document.getElementById("adminLeaderboardBody");
-    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);">⏳ Aggregating sales...</td></tr>`;
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "admin_network_analytics", adminKey: activeAdminKey, forceRefresh: Boolean(forceRefresh) })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert("❌ " + data.error);
-      const a = data.analytics;
-      document.getElementById("netAnalyticsTime").textContent = (a.generatedAt || "--") + (a.pendingShops ? ` — ${a.pendingShops} shop(s) not refreshed yet, tap Recalculate to continue` : "");
-      document.getElementById("netTodayRev").textContent = (a.todayRevenue || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
-      document.getElementById("net7dRev").textContent = (a.totalRevenue7d || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
-      document.getElementById("net7dProfit").textContent = (a.totalProfit7d || 0).toLocaleString(undefined, { minimumFractionDigits: 2 });
-      const rows = a.leaderboard || [];
-      tbody.innerHTML = rows.length ? rows.map((s, idx) => {
-        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `#${idx + 1}`;
-        return `<tr><td><strong>${medal}</strong></td><td><strong>${esc(s.shopName)}</strong><br><small>${esc(s.shopId)}</small></td><td>${s.todayRev.toFixed(2)}</td><td><strong>${s.rev7d.toFixed(2)}</strong></td><td style="color:#059669;font-weight:700;">${s.profit7d.toFixed(2)}</td><td>${s.receipts7d}</td><td><button type="button" class="btn-sm btn-sm-blue" onclick="jumpToShopAdvisory('${s.shopId}')">✉️ Advise</button></td></tr>`;
-      }).join("") : `<tr><td colspan="7" style="text-align:center;">No sales recorded yet.</td></tr>`;
-    } catch (e) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#ef4444;">Failed to load analytics.</td></tr>`;
-    }
-  }
-
-  async function populateAdvisoryShopDropdown(preselectShopId) {
-    const sel = document.getElementById("advisoryShopSelect");
-    if (!sel) return;
-    if ((!allAdminShops || allAdminShops.length === 0) && activeAdminKey) {
+    async function loadShops() {
+      $("refreshButton").disabled = true;
+      showNotice("dashboardNotice", "");
       try {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "admin_list_shops", adminKey: activeAdminKey })
+        const data = await adminRequest({ action: "list_shops" });
+        shops = data.shops;
+        renderShops();
+      } catch (error) {
+        showNotice("dashboardNotice", error.message, true);
+      } finally {
+        $("refreshButton").disabled = false;
+      }
+    }
+
+    function dateToday() {
+      const date = new Date();
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    }
+
+    function openPayment(shop) {
+      $("paymentShopId").value = shop.shopId;
+      $("paymentShopName").textContent = `${shop.shopName} (${shop.shopId})`;
+      $("paymentPlan").value = shop.plan === "premium" ? "premium" : "basic";
+      $("paymentAmount").value = shop.plan === "premium" ? "2500" : "1500";
+      $("paidAt").value = dateToday();
+      $("expiryDate").value = shop.expiryDate || "";
+      $("paymentReference").value = "";
+      $("paymentDialog").showModal();
+    }
+
+    async function savePayment(event) {
+      event.preventDefault();
+      const button = $("savePaymentButton");
+      button.disabled = true;
+      try {
+        const data = await adminRequest({
+          action: "record_payment",
+          shopId: $("paymentShopId").value,
+          plan: $("paymentPlan").value,
+          amount: Number($("paymentAmount").value),
+          method: $("paymentMethod").value,
+          reference: $("paymentReference").value.trim(),
+          paidAt: $("paidAt").value,
+          expiryDate: $("expiryDate").value
         });
-        const data = await res.json();
-        if (data.ok && Array.isArray(data.shops)) allAdminShops = data.shops;
-      } catch (e) {}
+        $("paymentDialog").close();
+        await loadShops();
+        showNotice("dashboardNotice", data.message);
+      } catch (error) {
+        showNotice("dashboardNotice", error.message, true);
+      } finally {
+        button.disabled = false;
+      }
     }
-    if (!allAdminShops.length) {
-      sel.innerHTML = `<option value="">No enrolled shops found</option>`;
-      return;
+
+    async function updateStatus(shopId, planStatus) {
+      const shop = shops.find(item => item.shopId === shopId);
+      if (!shop) return;
+      if (!window.confirm(`${planStatus === "ACTIVE" ? "Reactivate" : "Suspend"} the subscription for ${shop.shopName}?`)) return;
+      try {
+        const data = await adminRequest({ action: "set_subscription_status", shopId, planStatus });
+        await loadShops();
+        showNotice("dashboardNotice", data.message);
+      } catch (error) {
+        showNotice("dashboardNotice", error.message, true);
+      }
     }
-    sel.innerHTML = `<option value="">-- Choose a Shop (${allAdminShops.length}) --</option>` +
-      allAdminShops.map(s => `<option value="${esc(s.shopId)}">${esc(s.shopId)} — ${esc(s.shopName)}</option>`).join("");
-    if (preselectShopId) { sel.value = preselectShopId; fetchShopAdvisoryDraft(); }
-  }
 
-  function jumpToShopAdvisory(shopId) {
-    showAdminSubTab("adminTabOutreach", document.getElementById("btnAdminTabOutreach"));
-    populateAdvisoryShopDropdown(shopId);
-  }
-
-  async function fetchShopAdvisoryDraft() {
-    const shopId = document.getElementById("advisoryShopSelect").value;
-    if (!shopId) return;
-    document.getElementById("advisoryContactSummary").textContent = "⏳ Fetching shop metrics...";
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "admin_shop_advisory_data", adminKey: activeAdminKey, payload: { shopId } })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert("❌ " + data.error);
-      activeAdvisoryData = data.advisory;
-      document.getElementById("advisoryContactSummary").innerHTML =
-        `📧 Email: <strong>${esc(activeAdvisoryData.ownerEmail || "None")}</strong> | 📱 Phone: <strong>${esc(activeAdvisoryData.ownerPhone || "None")}</strong>`;
-      applyAdvisoryTemplate();
-    } catch (e) { alert("❌ Network error."); }
-  }
-
-  function applyAdvisoryTemplate() {
-    if (!activeAdvisoryData) return;
-    const d = activeAdvisoryData;
-    const tpl = document.getElementById("advisoryTemplateSelect").value;
-    if (tpl === "weekly_review") {
-      document.getElementById("advisorySubject").value = `📊 Weekly Financial Analysis — ${d.shopName}`;
-      document.getElementById("advisoryBody").value = `Hello ${d.ownerName},\n\n7-Day Snapshot for ${d.shopName}:\n• Total Sales: ${d.rev7d.toFixed(2)}\n• Net Profit: ${d.profit7d.toFixed(2)} (${d.marginPct}%)\n• Receipts: ${d.receipts7d}\n• Top Product: ${d.topProduct}\n• Low-Stock Watchlist: ${d.lowStockList}\n\n— The DukaPulse Team`;
-    } else if (tpl === "restock_focus") {
-      document.getElementById("advisorySubject").value = `⚠️ Restock Alert — ${d.shopName}`;
-      document.getElementById("advisoryBody").value = `Hello ${d.ownerName},\n\nYour low-stock items are: ${d.lowStockList}. Restock soon to protect your ${d.marginPct}% margin.\n\n— The DukaPulse Team`;
-    } else {
-      document.getElementById("advisorySubject").value = `👋 POS Check-In — ${d.shopName}`;
-      document.getElementById("advisoryBody").value = `Hello ${d.ownerName},\n\nWe noticed ${d.receipts7d} receipts synced in the last 7 days. Tap the orange Unsynced badge whenever online to sync offline sales!\n\n— The DukaPulse Team`;
+    async function archiveShop(shopId, restore) {
+      const shop = shops.find(item => item.shopId === shopId);
+      if (!shop) return;
+      const action = restore ? "restore_shop" : "archive_shop";
+      if (!restore && !window.confirm(`Archive ${shop.shopName}? This blocks cloud access but keeps their Clerk login, payments, sales, inventory, and images. You can restore the account later.`)) return;
+      try {
+        const data = await adminRequest({ action, shopId });
+        await loadShops();
+        showNotice("dashboardNotice", data.message);
+      } catch (error) {
+        showNotice("dashboardNotice", error.message, true);
+      }
     }
-  }
 
-  async function sendAdvisoryEmailNow() {
-    const shopId = document.getElementById("advisoryShopSelect").value;
-    const subject = document.getElementById("advisorySubject").value.trim();
-    const messageBody = document.getElementById("advisoryBody").value.trim();
-    if (!shopId || !subject || !messageBody) return alert("Fill all fields.");
-    try {
-      const res = await fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: "admin_send_advisory_email", adminKey: activeAdminKey, payload: { shopId, subject, messageBody } })
-      });
-      const data = await res.json();
-      if (!data.ok) return alert("❌ " + data.error);
-      showAdminAlert("✅ " + data.message);
-    } catch (e) { alert("❌ Network error."); }
-  }
+    async function showOwnerInfo(shopId) {
+      currentOwner = null;
+      $("ownerDetails").textContent = "Loading owner details...";
+      $("ownerDialog").showModal();
+      try {
+        const data = await adminRequest({ action: "owner_info", shopId });
+        currentOwner = { ...data.owner, shopId };
+        $("ownerDetails").innerHTML = `${data.owner.name ? `<strong>${esc(data.owner.name)}</strong><br>` : ""}Owner email: <span class="owner-email">${esc(data.owner.email || "No primary email available")}</span>`;
+      } catch (error) {
+        $("ownerDetails").textContent = error.message;
+      }
+    }
 
-  function openAdvisoryWhatsApp() {
-    if (!activeAdvisoryData) return alert("Select a shop first.");
-    const rawPhone = String(activeAdvisoryData.ownerPhone || "").replace(/[^\d]/g, "");
-    if (!rawPhone) return alert("No phone saved.");
-    const intlPhone = rawPhone.startsWith("0") && rawPhone.length === 10 ? "254" + rawPhone.slice(1) : rawPhone;
-    window.open(`https://wa.me/${intlPhone}?text=${encodeURIComponent(document.getElementById("advisoryBody").value.trim())}`, "_blank");
-  }
+    async function showPaymentHistory(shop) {
+      $("historyTitle").textContent = `Payment history - ${shop.shopName}`;
+      $("paymentHistoryBody").textContent = "Loading recorded payments...";
+      $("historyDialog").showModal();
+      try {
+        const data = await adminRequest({ action: "payment_history", shopId: shop.shopId });
+        $("paymentHistoryBody").innerHTML = data.payments.length
+          ? `<div class="history-list">${data.payments.map(payment => `<div class="history-entry">
+              <strong>${esc(payment.currency || "KSh")} ${payment.amount.toLocaleString()} · ${esc(payment.paidAt)}</strong>
+              <span>${esc(payment.method)}${payment.reference ? ` · Ref: ${esc(payment.reference)}` : ""}</span>
+              <span>Recorded by ${esc(payment.recordedBy)}</span>
+            </div>`).join("")}</div>`
+          : `<p class="muted">No subscription payments have been recorded for this shop.</p>`;
+      } catch (error) {
+        $("paymentHistoryBody").textContent = error.message;
+      }
+    }
 
-  // =========================================================================
-  // SHOPKEEPER POS LOGIN, OFFLINE SYNC & CHARTS
-  // =========================================================================
+    async function copyResetInstructions() {
+      if (!currentOwner || !currentOwner.email) {
+        showNotice("dashboardNotice", "No owner email is available to copy reset instructions for.", true);
+        return;
+      }
+      const link = new URL("./index.html?mode=sign-in", window.location.href).href;
+      const text = `To reset your DukaPulse password, open ${link}, choose "Forgot password?", enter ${currentOwner.email}, and complete the secure Clerk reset steps.`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showNotice("dashboardNotice", "Password reset instructions copied. Send them to the shop owner.");
+      } catch {
+        showNotice("dashboardNotice", text, true);
+      }
+    }
 
-  document.addEventListener("DOMContentLoaded", async () => {
-    initThemePreferences();
-    setDefaultNewExpiryDate();
-    if (!(await restoreAdminSession())) showView("adminLoginView");
-  });
-</script>
+    $("shopGrid").addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const shop = shops.find(item => item.shopId === button.dataset.id);
+      if (!shop) return;
+      if (button.dataset.action === "payment") openPayment(shop);
+      if (button.dataset.action === "history") showPaymentHistory(shop);
+      if (button.dataset.action === "status") updateStatus(shop.shopId, button.dataset.status);
+      if (button.dataset.action === "archive") archiveShop(shop.shopId, false);
+      if (button.dataset.action === "restore") archiveShop(shop.shopId, true);
+      if (button.dataset.action === "password") showOwnerInfo(shop.shopId);
+    });
+
+    document.querySelectorAll("[data-close]").forEach(button => {
+      button.addEventListener("click", () => $(button.dataset.close).close());
+    });
+    $("paymentPlan").addEventListener("change", () => {
+      $("paymentAmount").value = $("paymentPlan").value === "premium" ? "2500" : "1500";
+    });
+    $("paymentForm").addEventListener("submit", savePayment);
+    $("shopSearch").addEventListener("input", renderShops);
+    $("shopFilter").addEventListener("change", renderShops);
+    $("refreshButton").addEventListener("click", loadShops);
+    $("copyResetButton").addEventListener("click", copyResetInstructions);
+    $("signOutButton").addEventListener("click", async () => {
+      await window.Clerk.signOut();
+    });
+
+    async function syncAdminSession() {
+      const user = window.Clerk.user;
+      $("authCard").hidden = Boolean(user);
+      $("dashboard").hidden = !user;
+      $("topActions").hidden = !user;
+      if (user) {
+        const mount = $("clerkSignIn");
+        if (mountedSignIn) {
+          window.Clerk.unmountSignIn(mount);
+          mountedSignIn = false;
+        }
+        await loadShops();
+      } else {
+        showNotice("authNotice", "");
+        if (!mountedSignIn) {
+          window.Clerk.mountSignIn($("clerkSignIn"), {
+            routing: "hash",
+            withSignUp: false,
+            signInFallbackRedirectUrl: window.location.href
+          });
+          mountedSignIn = true;
+        }
+      }
+    }
+
+    async function initAdmin() {
+      if (!await waitForClerk()) {
+        showNotice("authNotice", "Could not load Clerk. Check your internet connection and try again.", true);
+        return;
+      }
+      try {
+        await window.Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
+        await syncAdminSession();
+        window.Clerk.addListener(syncAdminSession);
+      } catch (error) {
+        showNotice("authNotice", `Clerk sign-in could not be initialized: ${error.message || "Unknown error"}`, true);
+      }
+    }
+
+    window.addEventListener("load", initAdmin);
+  </script>
 </body>
 </html>

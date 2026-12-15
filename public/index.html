@@ -17,7 +17,7 @@
       --text-main: #0f172a;
       --text-muted: #64748b;
       --border-color: #cbd5e1;
-      --border-light: #e2e8f0;
+      --border-light: #cbd5e1;
       --header-bg: #0f172a;
       --accent: #2563eb;
       --accent-hover: #1d4ed8;
@@ -180,6 +180,66 @@
     .dp-banner{background:#fee2e2;border:1px solid #fca5a5;color:#b91c1c;border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
     .dp-form label{font-size:13px;font-weight:600}.dp-empty{text-align:center;color:var(--text-muted);padding:30px 10px}
     canvas.dp-canvas{width:100%;height:190px;display:block;border-radius:10px;background:var(--bg-subtle);border:1px solid var(--border-light)}
+    .home-layout,.sales-layout{display:grid;gap:18px}
+    .home-column,.sales-column{min-width:0}
+    .home-column>.dp-card:last-child{margin-bottom:0}
+    .sales-actions{display:grid;align-content:start;gap:10px}
+    .sales-actions .dp-btn{margin:0}
+    .settings-group{min-width:0}
+    .inventory-controls{display:grid;gap:8px;margin-bottom:14px}
+    .inventory-controls .dp-in{margin:0}
+    #invList{display:grid;gap:8px}
+    #invList .dp-item{margin:0}
+    @media(min-width:900px){
+      .dp-app{max-width:none;min-height:calc(100vh - 24px);display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto auto 1fr}
+      .dp-hdr{grid-column:1/-1;grid-row:1;padding:16px 28px}
+      .dp-demo{grid-column:2;grid-row:2;position:static}
+      .dp-app>main{grid-column:2;grid-row:3;min-width:0}
+      .dp-nav{position:sticky;grid-column:1;grid-row:2/4;left:auto;bottom:auto;transform:none;width:auto;max-width:none;height:calc(100vh - 100px);align-self:start;flex-direction:column;gap:4px;padding:16px 10px;background:var(--bg-card);border-top:0;border-right:1px solid var(--border-color);z-index:20}
+      .dp-nav button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:10px;font-size:14px}
+      .dp-nav i{display:inline-block;width:24px;font-size:19px}
+      .dp-page{padding:24px clamp(20px,4vw,48px) 40px}
+      .dp-page.active{max-width:1500px;margin:0 auto}
+      .dp-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+      .dp-qa{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+      .home-layout{grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:24px}
+      .sales-layout{grid-template-columns:minmax(220px,.65fr) minmax(0,1.35fr);gap:24px}
+      .sales-history .dp-item{min-height:74px}
+      .inventory-controls{grid-template-columns:minmax(260px,1fr) auto;align-items:center}
+      #invList{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+      .dp-foot{position:static;padding:18px 0 0}
+      .dp-foot .dp-btn{max-width:300px}
+      #pgSet.active{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:0 18px}
+      .settings-group h3{margin-top:0}
+      .dp-subpage{max-width:none;padding-left:220px}
+      .dp-subpage>.dp-hdr{padding-left:24px}
+      .dp-subbody{max-width:1200px;margin:0 auto;padding:24px 32px 48px}
+      .dp-subbody .dp-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+    }
+    @media(max-width:650px){
+      body:not(.dark-mode) .dp-card,
+      body:not(.dark-mode) .dp-item,
+      body:not(.dark-mode) .dp-stat,
+      body:not(.dark-mode) .dp-set{
+        border-color:#cbd5e1;
+      }
+      body:not(.dark-mode) .dp-card,
+      body:not(.dark-mode) .dp-item,
+      body:not(.dark-mode) .dp-stat{
+        border-width:1.5px;
+        box-shadow:0 1px 3px rgba(15,23,42,.07);
+      }
+      body:not(.dark-mode) .dp-in,
+      body:not(.dark-mode) .dp-chip,
+      body:not(.dark-mode) .dp-qa button{border-color:#94a3b8}
+      body:not(.dark-mode) .dp-set{border-bottom-color:#cbd5e1}
+    }
+    @media(min-width:651px) and (max-width:899px){
+      .dp-app{max-width:760px}
+      .dp-page{padding:18px 22px 90px}
+      #invList{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .dp-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+    }
   </style>
   <script
     defer
@@ -244,9 +304,11 @@
  <main>
   <section id="pgHome" class="dp-page active"></section>
   <section id="pgSales" class="dp-page"></section>
-  <section id="pgInv" class="dp-page">
-    <input id="invSearch" class="dp-in" placeholder="🔍 Search products by name or ID" oninput="renderInv()">
-    <div class="dp-chips"><select id="invCat" class="dp-chip" onchange="renderInv()"></select><button id="lowChip" class="dp-chip" onclick="lowOnly=!lowOnly;renderInv()">Low Stock</button></div>
+   <section id="pgInv" class="dp-page">
+     <div class="inventory-controls">
+       <input id="invSearch" class="dp-in" placeholder="🔍 Search products by name or ID" oninput="renderInv()">
+       <div class="dp-chips"><select id="invCat" class="dp-chip" onchange="renderInv()"></select><button id="lowChip" class="dp-chip" onclick="lowOnly=!lowOnly;renderInv()">Low Stock</button></div>
+     </div>
     <div id="invList"></div>
     <div class="dp-foot"><button class="dp-btn" onclick="openSub('product')">＋ Add Product</button></div>
   </section>
@@ -539,6 +601,7 @@ async function initClerk() {
       if (syncShop !== curShop) return;
       if (!data.ok) {
         if (data.authExpired) { logoutShop(); document.getElementById("clerkStatusMsg").textContent = "Session expired. Please sign in again."; return; }
+        if (data.archived) { document.getElementById("lockReasonText").textContent = data.error; showView("lockedView"); return; }
         if (data.locked) { document.getElementById("lockReasonText").textContent = data.error; showView("lockedView"); }
         return;
       }
@@ -831,7 +894,8 @@ async function initClerk() {
 
     $("pgHome").innerHTML = backupBanner() +
       (overdueDebts.length ? `<div class="dp-banner" onclick="openSub('debts')"><div><b>⏰ ${overdueDebts.length} Debt${overdueDebts.length === 1 ? "" : "s"} Unpaid 1+ Week</b><div class="dp-small">Tap to send payment reminders</div></div><span>🔔</span></div>` : "") +
-      `<div class="dp-card"><b>Quick Actions</b><div class="dp-qa">
+      `<div class="home-layout"><section class="home-column">
+      <div class="dp-card"><b>Quick Actions</b><div class="dp-qa">
         <button class="hot" onclick="openSub('sale')">🛒<span>Record Sale</span></button>
         <button onclick="openSub('reports')">📊<span>Reports</span></button>
         <button onclick="openSub('advisor')">🤖<span>Advisor</span></button>
@@ -843,6 +907,7 @@ async function initClerk() {
         <div class="dp-stat r" onclick="lowOnly=true;setTab('inv');renderInv()"><b>${low.length}</b><span>Low Stock Items</span></div>
         <div class="dp-stat o" onclick="openSub('debts')"><b>${money(unpaidDebts.reduce((s, d) => s + d.amount, 0))}</b><span>Unpaid Debts</span></div></div>
       ${low.length ? `<h3>Low Stock</h3>` + low.slice(0, 4).map(i => `<div class="dp-item"><div style="display:flex;align-items:center;gap:10px">${i.image ? `<img class="dp-thumb" src="${esc(i.image)}" alt="">` : ""}<div><b>${esc(i.name)}</b><small>Alert level ${i.reorderLevel}</small></div></div><b style="color:#dc2626">${i.stock} left</b></div>`).join("") : ""}
+      </section><section class="home-column">
       <h3>Recent Sales <a onclick="setTab('sales')">View All</a></h3>
       ${getSalesHistory().slice(-5).reverse().map(receiptRow).join("") || `<div class="dp-empty">No sales recorded yet</div>`}
       <h3>Daily Net Income (7 Days) <span>${money(todayNet)} today</span></h3>
@@ -852,19 +917,20 @@ async function initClerk() {
           <span><b style="color:#16a34a">■</b> Net Profit / Inflow</span>
           <span><b style="color:#dc2626">■</b> Net Loss / Expenses</span>
         </div>
-      </div>`;
+      </div></section></div>`;
     drawCashflowBarGraph();
   }
 
   function renderSales() {
     const tr = todayReceipts().reverse();
     const unpaid = getDebts().filter(d => d.status !== "PAID");
-    $("pgSales").innerHTML = `<div class="dp-2" style="margin-bottom:8px">
+    $("pgSales").innerHTML = `<div class="sales-layout"><section class="sales-column sales-actions">
       <button class="dp-btn" onclick="openSub('sale')">🛒 Record a Sale</button>
-      <button class="dp-btn alt" style="margin-bottom:0" onclick="openSub('sale',{defaultMode:'Debt'})">💳 Record Debt (${unpaid.length})</button></div>
+      <button class="dp-btn alt" onclick="openSub('sale',{defaultMode:'Debt'})">💳 Record Debt (${unpaid.length})</button>
       <button class="dp-btn alt" onclick="openSub('expenses')">💸 Record Shop Expense</button>
+      </section><section class="sales-column sales-history">
       <h3>Today's Sales <span>${money(tr.reduce((s, r) => s + rSum(r), 0))}</span></h3>
-      ${tr.map(receiptRow).join("") || `<div class="dp-empty">No sales recorded today</div>`}`;
+      ${tr.map(receiptRow).join("") || `<div class="dp-empty">No sales recorded today</div>`}</section></div>`;
   }
 
   function renderInv() {
@@ -1790,14 +1856,14 @@ async function saveProduct(e, id) {
   function renderSet() {
     const s = settings(), meta = store(K.SHOP_META, {}), act = (meta.expiryDate || "") >= localDate(), n = nset();
     const row = (ic, t, r, f) => `<div class="dp-set" onclick="${f}"><span class="ic">${ic}</span><b>${t}</b><span class="r">${r || "›"}</span></div>`;
-    $("pgSet").innerHTML = `<h3>Business</h3><div class="dp-card" style="padding:0">
+    $("pgSet").innerHTML = `<section class="settings-group"><h3>Business</h3><div class="dp-card" style="padding:0">
       ${row("🏪", "Shop Details", "", "openSub('shop')")}${row("👥", "Customers", "", "openSub('customers')")}${row("💳", "Customer Debts", "", "openSub('debts')")}${row("💸", "Shop Expenses", "", "openSub('expenses')")}${row("🗂", "Categories", "", "openSub('categories')")}
       ${row("📊", "Reports & Analytics", "", "openSub('reports')")}${row("🏅", "Subscription", act ? '<span class="dp-tag">Active</span>' : "Expired", "openSub('subscription')")}
-      ${row("☁️", "Backup & Restore", "", "openSub('backup')")}${row("⬇️", "Export Data", "", "openSub('export')")}${row("📄", "Bulk Upload Products", "", "openSub('bulk')")}${row("🧪", "Demo Data", isDemo() ? "ON" : "", "openSub('demo')")}</div>
-      <h3>App Settings</h3><div class="dp-card" style="padding:0">
+      ${row("☁️", "Backup & Restore", "", "openSub('backup')")}${row("⬇️", "Export Data", "", "openSub('export')")}${row("📄", "Bulk Upload Products", "", "openSub('bulk')")}${row("🧪", "Demo Data", isDemo() ? "ON" : "", "openSub('demo')")}</div></section>
+      <section class="settings-group"><h3>App Settings</h3><div class="dp-card" style="padding:0">
       ${row("💱", "Currency", esc(s.currency), "openSub('currency')")}${row("🌐", "Language", s.lang === "sw" ? "Kiswahili" : "English", "openSub('language')")}${row("🎨", "Theme", esc(s.theme), "openSub('theme')")}
-      ${row("🔔", "Notification Settings", n.on ? "ON" : "OFF", "openSub('notifs')")}${row("📦", "Track Inventory", s.track ? "ON" : "OFF", "setOpt('track',!settings().track)")}${row("🔐", "Biometric Lock", bioOn() ? "ON" : "OFF", "setBio(" + !bioOn() + ")")}</div>
-      <h3>About</h3><div class="dp-card" style="padding:0">${row("🤖", "Business Advisor", "", "openSub('advisor')")}${row("💬", "WhatsApp Support", "", "helpChat()")}${row("ℹ️", "App Version", "DukaPulse 2.3", "")}${row("🚪", "Log Out", "", "if(confirm('Log out of this shop?'))logoutShop()")}</div>`;
+      ${row("🔔", "Notification Settings", n.on ? "ON" : "OFF", "openSub('notifs')")}${row("📦", "Track Inventory", s.track ? "ON" : "OFF", "setOpt('track',!settings().track)")}${row("🔐", "Biometric Lock", bioOn() ? "ON" : "OFF", "setBio(" + !bioOn() + ")")}</div></section>
+      <section class="settings-group"><h3>About</h3><div class="dp-card" style="padding:0">${row("🤖", "Business Advisor", "", "openSub('advisor')")}${row("💬", "WhatsApp Support", "", "helpChat()")}${row("ℹ️", "App Version", "DukaPulse 2.3", "")}${row("🚪", "Log Out", "", "if(confirm('Log out of this shop?'))logoutShop()")}</div></section>`;
   }
   setInterval(() => { dailyCheck(); autoBackupMaybe(); }, 3e5);
 

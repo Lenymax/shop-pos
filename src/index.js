@@ -36,6 +36,50 @@ function json(data, status = 200) {
   });
 }
 
+async function verifyAdminAuth(request, env) {
+  const auth = await verifyClerkAuth(request, env);
+  if (!auth.ok) return { ok: false, status: 401, error: auth.error };
+
+  const allowedUserIds = String(env.ADMIN_CLERK_USER_IDS || "")
+    .split(",")
+    .map(id => id.trim())
+    .filter(Boolean);
+  if (!allowedUserIds.length) {
+    return { ok: false, status: 503, error: "ADMIN_CLERK_USER_IDS is not configured" };
+  }
+  if (!allowedUserIds.includes(auth.userId)) {
+    return { ok: false, status: 403, error: "This Clerk account is not authorized for admin access" };
+  }
+  return { ok: true, userId: auth.userId };
+}
+
+async function archivedAccountResponse(env, userId) {
+  if (!env.DATABASE_URL) {
+    return json({ ok: false, error: "DATABASE_URL secret is not configured in Cloudflare" }, 500);
+  }
+  try {
+    const sql = neon(env.DATABASE_URL);
+    const [shop] = await sql`
+      SELECT to_jsonb(s)->>'archived_at' AS archived_at
+      FROM shops s
+      WHERE id = ${userId}
+    `;
+    if (shop && shop.archived_at) {
+      return json({ ok: false, archived: true, error: "This shop account has been archived. Contact DukaPulse support for help." }, 403);
+    }
+    return null;
+  } catch (error) {
+    console.error("Could not check shop archive status", error);
+    return json({ ok: false, error: "Could not check shop account status" }, 500);
+  }
+}
+
+function isISODate(value) {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 function todayStr() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
@@ -49,6 +93,195 @@ export default {
       return json({ ok: true, service: "dukapulse-api" });
     }
 
+    if (url.pathname === "/api/admin" && request.method === "POST") {
+      const admin = await verifyAdminAuth(request, env);
+      if (!admin.ok) return json({ ok: false, error: admin.error }, admin.status);
+      if (!env.DATABASE_URL) {
+        return json({ ok: false, error: "DATABASE_URL secret is not configured in Cloudflare" }, 500);
+      }
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return json({ ok: false, error: "Invalid JSON body" }, 400);
+      }
+      if (!body || typeof body !== "object" || Array.isArray(body)) {
+        return json({ ok: false, error: "Invalid admin request" }, 400);
+      }
+
+      const sql = neon(env.DATABASE_URL);
+      const shopId = typeof body.shopId === "string" ? body.shopId.trim() : "";
+      try {
+        if (body.action === "list_shops") {
+          const rows = await sql`
+            SELECT s.id, s.shop_name, s.app_username, s.currency, s.expiry_date,
+                   s.subscription_plan, s.plan_status, s.archived_at,
+                   p.amount AS last_payment_amount, p.currency AS last_payment_currency,
+                   p.payment_method AS last_payment_method,
+                   p.reference AS last_payment_reference, p.paid_at AS last_payment_at
+            FROM shops s
+            LEFT JOIN LATERAL (
+              SELECT amount, currency, payment_method, reference, paid_at
+              FROM subscription_payments
+              WHERE shop_id = s.id
+              ORDER BY paid_at DESC, id DESC
+              LIMIT 1
+            ) p ON TRUE
+            ORDER BY s.shop_name ASC
+            LIMIT 500
+          `;
+          const shops = rows.map(row => ({
+            shopId: String(row.id),
+            shopName: row.shop_name || String(row.id),
+            username: row.app_username || "",
+            currency: row.currency || "KSh",
+            plan: row.subscription_plan || "basic",
+            planStatus: row.plan_status || "ACTIVE",
+            expiryDate: row.expiry_date ? String(row.expiry_date).slice(0, 10) : "",
+            archived: Boolean(row.archived_at),
+            lastPayment: row.last_payment_at ? {
+              amount: Number(row.last_payment_amount || 0),
+              currency: row.last_payment_currency || "KSh",
+              method: row.last_payment_method || "",
+              reference: row.last_payment_reference || "",
+              paidAt: String(row.last_payment_at).slice(0, 10)
+            } : null
+          }));
+          return json({ ok: true, shops });
+        }
+
+        if (!shopId || shopId.length > 255) {
+          return json({ ok: false, error: "A valid shop ID is required" }, 400);
+        }
+
+        if (body.action === "record_payment") {
+          const amount = Number(body.amount);
+          const plan = String(body.plan || "").toLowerCase();
+          const method = String(body.method || "");
+          const paidAt = body.paidAt;
+          const expiryDate = body.expiryDate;
+          const reference = typeof body.reference === "string" ? body.reference.trim() : "";
+          if (!Number.isFinite(amount) || amount <= 0 || amount > 1e9) {
+            return json({ ok: false, error: "Payment amount must be greater than zero" }, 400);
+          }
+          if (!["basic", "premium"].includes(plan)) {
+            return json({ ok: false, error: "Choose a valid subscription plan" }, 400);
+          }
+          if (!["M-Pesa", "Cash", "Bank transfer", "Other"].includes(method)) {
+            return json({ ok: false, error: "Choose a valid payment method" }, 400);
+          }
+          if (!isISODate(paidAt) || !isISODate(expiryDate)) {
+            return json({ ok: false, error: "Payment and expiry dates must be valid dates" }, 400);
+          }
+          if (reference.length > 120) {
+            return json({ ok: false, error: "Payment reference must be 120 characters or fewer" }, 400);
+          }
+
+          const recorded = await sql`
+            WITH updated AS (
+              UPDATE shops
+              SET subscription_plan = ${plan}, plan_status = 'ACTIVE', expiry_date = ${expiryDate}
+              WHERE id = ${shopId} AND archived_at IS NULL
+              RETURNING id
+            )
+            INSERT INTO subscription_payments
+              (shop_id, amount, currency, paid_at, payment_method, reference, recorded_by)
+            SELECT id, ${amount}, 'KSh', ${paidAt}, ${method},
+                   ${reference || null}, ${admin.userId}
+            FROM updated
+            RETURNING id
+          `;
+          if (!recorded.length) {
+            return json({ ok: false, error: "Shop not found or archived; restore it before recording a payment" }, 404);
+          }
+          return json({ ok: true, message: "Verified payment recorded and subscription updated" });
+        }
+
+        if (body.action === "set_subscription_status") {
+          const planStatus = String(body.planStatus || "").toUpperCase();
+          if (!["ACTIVE", "SUSPENDED"].includes(planStatus)) {
+            return json({ ok: false, error: "Subscription status must be ACTIVE or SUSPENDED" }, 400);
+          }
+          const updated = await sql`
+            UPDATE shops SET plan_status = ${planStatus}
+            WHERE id = ${shopId}
+            RETURNING id
+          `;
+          if (!updated.length) return json({ ok: false, error: "Shop not found" }, 404);
+          return json({ ok: true, message: `Subscription ${planStatus.toLowerCase()}` });
+        }
+
+        if (body.action === "payment_history") {
+          const [shop] = await sql`SELECT id FROM shops WHERE id = ${shopId}`;
+          if (!shop) return json({ ok: false, error: "Shop not found" }, 404);
+          const rows = await sql`
+            SELECT amount, currency, paid_at, payment_method, reference, recorded_by
+            FROM subscription_payments
+            WHERE shop_id = ${shopId}
+            ORDER BY paid_at DESC, id DESC
+            LIMIT 100
+          `;
+          return json({
+            ok: true,
+            payments: rows.map(row => ({
+              amount: Number(row.amount),
+              currency: row.currency || "KSh",
+              paidAt: String(row.paid_at).slice(0, 10),
+              method: row.payment_method,
+              reference: row.reference || "",
+              recordedBy: row.recorded_by
+            }))
+          });
+        }
+
+        if (body.action === "archive_shop" || body.action === "restore_shop") {
+          const archivedAt = body.action === "archive_shop" ? new Date().toISOString() : null;
+          const updated = await sql`
+            UPDATE shops SET archived_at = ${archivedAt}
+            WHERE id = ${shopId}
+            RETURNING id
+          `;
+          if (!updated.length) return json({ ok: false, error: "Shop not found" }, 404);
+          return json({
+            ok: true,
+            message: body.action === "archive_shop"
+              ? "Shop archived; its login and shop data are preserved"
+              : "Shop restored"
+          });
+        }
+
+        if (body.action === "owner_info") {
+          const [shop] = await sql`SELECT id FROM shops WHERE id = ${shopId}`;
+          if (!shop) return json({ ok: false, error: "Shop not found" }, 404);
+          const response = await fetch(`https://api.clerk.com/v1/users/${encodeURIComponent(shopId)}`, {
+            headers: { Authorization: `Bearer ${env.CLERK_SECRET_KEY}` }
+          });
+          if (response.status === 404) return json({ ok: false, error: "No Clerk owner account was found for this shop" }, 404);
+          if (!response.ok) {
+            console.error("Could not retrieve shop owner from Clerk", response.status);
+            return json({ ok: false, error: "Could not retrieve shop owner details from Clerk" }, 502);
+          }
+          const user = await response.json();
+          const email = Array.isArray(user.email_addresses)
+            ? user.email_addresses.find(item => item.id === user.primary_email_address_id)?.email_address || ""
+            : "";
+          return json({
+            ok: true,
+            owner: {
+              name: [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username || "",
+              email
+            }
+          });
+        }
+
+        return json({ ok: false, error: "Unknown admin action" }, 400);
+      } catch (error) {
+        console.error("Admin request failed", error);
+        return json({ ok: false, error: "Admin request failed; check the database migration and Worker logs" }, 500);
+      }
+    }
+
     if (url.pathname === "/api/assistant" && request.method === "POST") {
       const auth = await verifyClerkAuth(request, env);
       if (!auth.ok) {
@@ -60,6 +293,8 @@ export default {
       if (!env.DATABASE_URL) {
         return json({ ok: false, error: "DATABASE_URL secret is not configured" }, 503);
       }
+      const archiveResponse = await archivedAccountResponse(env, auth.userId);
+      if (archiveResponse) return archiveResponse;
       if (Number(request.headers.get("content-length") || 0) > 20000) {
         return json({ ok: false, error: "Assistant request is too large" }, 413);
       }
@@ -233,6 +468,8 @@ export default {
       if (!auth.ok) {
         return json({ ok: false, error: auth.error, authExpired: true }, 401);
       }
+      const archiveResponse = await archivedAccountResponse(env, auth.userId);
+      if (archiveResponse) return archiveResponse;
 
       try {
         const form = await request.formData();
@@ -300,6 +537,14 @@ export default {
           VALUES (${shopId}, ${shopId}, 'KSh', '2027-12-31')
           ON CONFLICT (id) DO NOTHING
         `;
+        const [access] = await sql`
+          SELECT to_jsonb(s)->>'archived_at' AS archived_at
+          FROM shops s
+          WHERE id = ${shopId}
+        `;
+        if (access && access.archived_at) {
+          return json({ ok: false, archived: true, error: "This shop account has been archived. Contact DukaPulse support for help." }, 403);
+        }
 
         if (action === "update_shop_profile") {
           const shopName = String(payload.shopName || "").trim();
