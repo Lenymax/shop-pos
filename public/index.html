@@ -185,6 +185,36 @@
     .home-column>.dp-card:last-child{margin-bottom:0}
     .sales-actions{display:grid;align-content:start;gap:10px}
     .sales-actions .dp-btn{margin:0}
+    .checkout-layout{display:grid;gap:18px}
+    .checkout-catalog,.checkout-summary{min-width:0}
+    .checkout-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .checkout-heading h2{font-size:20px}
+    .checkout-heading p{margin-top:4px;color:var(--text-muted);font-size:13px}
+    .checkout-catalog-toolbar{display:grid;gap:8px}
+    .checkout-catalog-toolbar .dp-in{margin:0}
+    #saleList{display:grid;gap:8px}
+    .sale-product{margin:0}
+    .sale-product-info{display:flex;align-items:center;gap:10px;min-width:0}
+    .sale-product-info>div{min-width:0}
+    .sale-product-info b{display:block;overflow-wrap:anywhere}
+    .sale-product-info small{display:block;color:var(--text-muted);font-size:12px;margin-top:3px}
+    .sale-product-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .sale-product-price{font-weight:800;color:var(--accent)}
+    .sale-cart-items{display:grid;gap:8px;max-height:240px;overflow:auto;margin:8px 0 14px}
+    .sale-cart-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border-light)}
+    .sale-cart-row:last-child{border-bottom:0}
+    .sale-cart-row b{overflow-wrap:anywhere}
+    .sale-cart-row small{display:block;color:var(--text-muted);font-size:12px;margin-top:3px}
+    .sale-cart-right{display:grid;justify-items:end;gap:5px}
+    .sale-cart-right .dp-qty{gap:7px}
+    .sale-cart-right .dp-qty button{width:26px;height:26px;font-size:17px}
+    .sale-summary-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .sale-summary-title h3{margin:0}
+    .sale-summary-title span{color:var(--text-muted);font-size:12px}
+    .sale-summary-total{margin:8px 0 12px;padding:12px 0;border-top:1px solid var(--border-light);border-bottom:1px solid var(--border-light)}
+    .sale-summary-total .dp-row:last-child{font-size:22px;font-weight:800}
+    .sale-summary-card label{margin-top:8px}
+    .sale-summary-card .dp-in{margin:4px 0 10px}
     .settings-group{min-width:0}
     .inventory-controls{display:grid;gap:8px;margin-bottom:14px}
     .inventory-controls .dp-in{margin:0}
@@ -196,15 +226,28 @@
       .dp-demo{grid-column:2;grid-row:2;position:static}
       .dp-app>main{grid-column:2;grid-row:3;min-width:0}
       .dp-nav{position:sticky;grid-column:1;grid-row:2/4;left:auto;bottom:auto;transform:none;width:auto;max-width:none;height:calc(100vh - 100px);align-self:start;flex-direction:column;gap:4px;padding:16px 10px;background:var(--bg-card);border-top:0;border-right:1px solid var(--border-color);z-index:20}
-      .dp-nav button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border-radius:10px;font-size:14px}
+      .dp-nav button{display:flex;flex:0 0 auto;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:0;border-left:3px solid transparent;border-radius:10px;font-size:14px;transition:background .15s,color .15s}
+      .dp-nav button:hover{background:var(--bg-subtle);color:var(--text-main)}
+      .dp-nav button.active{background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent-soft-text)}
       .dp-nav i{display:inline-block;width:24px;font-size:19px}
       .dp-page{padding:24px clamp(20px,4vw,48px) 40px}
       .dp-page.active{max-width:1500px;margin:0 auto}
+      .dp-page h3{font-size:17px}
+      .dp-card,.dp-item,.dp-stat{box-shadow:0 2px 8px rgba(15,23,42,.045)}
+      .dp-card{padding:18px}
+      .dp-stat{min-height:104px}
       .dp-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
       .dp-qa{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
       .home-layout{grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);gap:24px}
       .sales-layout{grid-template-columns:minmax(220px,.65fr) minmax(0,1.35fr);gap:24px}
       .sales-history .dp-item{min-height:74px}
+      .checkout-layout{grid-template-columns:minmax(0,1.7fr) minmax(340px,.9fr);gap:24px;align-items:start}
+      .checkout-catalog-toolbar{grid-template-columns:minmax(220px,1fr) 220px}
+      #saleList{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+      #saleList .sale-product{min-height:154px;flex-direction:column;align-items:stretch;justify-content:space-between;padding:15px}
+      .sale-product-info .dp-thumb{width:52px;height:52px}
+      .checkout-summary{position:sticky;top:82px}
+      .sale-summary-card{padding:18px}
       .inventory-controls{grid-template-columns:minmax(260px,1fr) auto;align-items:center}
       #invList{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
       .dp-foot{position:static;padding:18px 0 0}
@@ -1079,12 +1122,56 @@ async function saveProduct(e, id) {
     const lines = items.map(x => ({ itemId: x.i.itemId, name: x.i.name, qty: x.q, price: Math.round(x.i.sellPrice * f * 1e4) / 1e4, buy: x.i.buyPrice }));
     return { lines, sub, discount: disc, total: r2(lines.reduce((s, l) => s + l.qty * l.price, 0)) };
   }
-  function calcUI() { const c = calc(); $("saleSub").textContent = money(c.sub); $("saleDisc").textContent = c.discount ? "− " + money(c.discount) : "—"; $("saleTotal").textContent = money(c.total); $("saleBtn").disabled = !c.lines.length; }
+  function calcUI() {
+    const c = calc();
+    const itemCount = c.lines.reduce((sum, line) => sum + line.qty, 0);
+    $("saleSub").textContent = money(c.sub);
+    $("saleDisc").textContent = c.discount ? "− " + money(c.discount) : "—";
+    $("saleTotal").textContent = money(c.total);
+    $("saleItemCount").textContent = `${itemCount} item${itemCount === 1 ? "" : "s"}`;
+    $("saleCartItems").innerHTML = c.lines.length
+      ? c.lines.map(line => `<div class="sale-cart-row">
+          <div><b>${esc(line.name)}</b><small>${line.qty} × ${money(line.price)}</small></div>
+          <div class="sale-cart-right"><b>${money(line.qty * line.price)}</b>
+            <div class="dp-qty">
+              <button type="button" aria-label="Remove one ${esc(line.name)}" onclick="chg('${line.itemId}',-1)">−</button>
+              <b>${line.qty}</b>
+              <button type="button" class="plus" aria-label="Add one ${esc(line.name)}" onclick="chg('${line.itemId}',1)">+</button>
+            </div>
+          </div>
+        </div>`).join("")
+      : `<div class="dp-empty">Choose products to build this sale.</div>`;
+    $("saleBtn").disabled = !c.lines.length;
+    $("saleBtn").textContent = `✓ Complete Sale · ${money(c.total)}`;
+  }
 
   function renderSaleList() {
-    const q = ($("saleSearch").value || "").toLowerCase();
-    $("saleList").innerHTML = getCachedInventory().filter(i => !q || i.name.toLowerCase().includes(q)).map(i => `<div class="dp-item"><div style="display:flex;align-items:center;gap:10px">${i.image ? `<img class="dp-thumb" src="${esc(i.image)}" alt="">` : ""}<div><b>${esc(i.name)}</b><small>${money(i.sellPrice)} · ${i.stock} in stock</small></div></div>
-      <div class="dp-qty"><button onclick="chg('${i.itemId}',-1)">−</button><b>${cart[i.itemId] || 0}</b><button class="plus" onclick="chg('${i.itemId}',1)">+</button></div></div>`).join("") || `<div class="dp-empty">No products. Add products in Inventory first.</div>`;
+    const search = ($("saleSearch").value || "").trim().toLowerCase();
+    const categorySelect = $("saleCategory");
+    const categories = ["All Categories", ...cats()];
+    const selectedCategory = categorySelect.value || "All Categories";
+    categorySelect.innerHTML = categories.map(category =>
+      `<option value="${esc(category)}">${esc(category)}</option>`
+    ).join("");
+    categorySelect.value = categories.includes(selectedCategory) ? selectedCategory : "All Categories";
+    const products = getCachedInventory().filter(item =>
+      (!search || item.name.toLowerCase().includes(search)) &&
+      (categorySelect.value === "All Categories" || item.category === categorySelect.value)
+    );
+    $("saleList").innerHTML = products.map(item => `<div class="dp-item sale-product">
+      <div class="sale-product-info">
+        ${item.image ? `<img class="dp-thumb" src="${esc(item.image)}" alt="">` : `<div class="dp-thumb" aria-hidden="true" style="display:grid;place-items:center">📦</div>`}
+        <div><b>${esc(item.name)}</b><small>${esc(item.category || "General")} · ${item.stock} in stock${isLow(item) ? " · LOW STOCK" : ""}</small></div>
+      </div>
+      <div class="sale-product-actions">
+        <span class="sale-product-price">${money(item.sellPrice)}</span>
+        <div class="dp-qty">
+          <button type="button" aria-label="Remove one ${esc(item.name)}" onclick="chg('${item.itemId}',-1)">−</button>
+          <b>${cart[item.itemId] || 0}</b>
+          <button type="button" class="plus" aria-label="Add one ${esc(item.name)}" onclick="chg('${item.itemId}',1)">+</button>
+        </div>
+      </div>
+    </div>`).join("") || `<div class="dp-empty">No products match. Add products in Inventory or change the search.</div>`;
   }
 
   function chg(id, d) {
@@ -1381,26 +1468,43 @@ async function saveProduct(e, id) {
 
   let advisorMessages = [], advisorPending = false, advisorError = "";
   const VIEWS = {
-    sale: (opts = {}) => `<input id="saleSearch" class="dp-in" placeholder="🔍 Search products" oninput="renderSaleList()"><div id="saleList"></div>
-      <div class="dp-card"><div class="dp-row"><span>Subtotal</span><b id="saleSub"></b></div>
-      <div class="dp-row"><button class="dp-chip" onclick="setDiscount()">🏷 Discount</button><b id="saleDisc"></b></div>
-      <div class="dp-row" style="font-size:18px"><span>Total</span><b id="saleTotal"></b></div>
-      <label style="margin-top:8px">Customer</label>
-      <select id="saleCust" class="dp-in" onchange="togglePhone()">${custOptions()}</select>
-      <label>Payment Mode</label>
-      <select id="payMode" class="dp-in" onchange="togglePhone()">
-        <option ${opts.defaultMode !== "Debt" ? "selected" : ""}>Cash</option>
-        <option value="MPESA_STK">M-Pesa (STK Push)</option>
-        <option value="Mobile Money">Mobile Money</option>
-        <option value="Card/Bank">Card/Bank</option>
-        <option value="Debt" ${opts.defaultMode === "Debt" ? "selected" : ""}>Debt (Record Expense)</option>
-      </select>
-      <div id="debtExtraFields" class="${opts.defaultMode === "Debt" ? "" : "hidden"}">
-        <input id="debtCustName" class="dp-in" placeholder="Or type new debtor's name">
-        <input id="debtCustPhone" class="dp-in" placeholder="Debtor phone (for 1-week reminder) e.g. 07XXXXXXXX" inputmode="tel">
-      </div>
-      <input id="mpesaPhone" class="dp-in hidden" placeholder="Customer M-Pesa number e.g. 07XXXXXXXX" inputmode="tel">
-      <button id="saleBtn" class="dp-btn" onclick="checkout()">✓ Complete Sale</button></div>`,
+    sale: (opts = {}) => `<div class="checkout-layout">
+      <section class="checkout-catalog">
+        <div class="checkout-heading"><div><h2>Select products</h2><p>Search your stock and add items to the sale.</p></div></div>
+        <div class="checkout-catalog-toolbar">
+          <input id="saleSearch" class="dp-in" type="search" aria-label="Search products" placeholder="Search products by name" oninput="renderSaleList()">
+          <select id="saleCategory" class="dp-in" aria-label="Filter by product category" onchange="renderSaleList()"></select>
+        </div>
+        <div id="saleList"></div>
+      </section>
+      <aside class="checkout-summary">
+        <div class="dp-card sale-summary-card">
+          <div class="sale-summary-title"><h3>Order summary</h3><span id="saleItemCount">0 items</span></div>
+          <div id="saleCartItems" class="sale-cart-items"></div>
+          <div class="sale-summary-total">
+            <div class="dp-row"><span>Subtotal</span><b id="saleSub"></b></div>
+            <div class="dp-row"><button type="button" class="dp-chip" onclick="setDiscount()">🏷 Discount</button><b id="saleDisc"></b></div>
+            <div class="dp-row"><span>Total</span><b id="saleTotal"></b></div>
+          </div>
+          <label for="saleCust">Customer</label>
+          <select id="saleCust" class="dp-in" onchange="togglePhone()">${custOptions()}</select>
+          <label for="payMode">Payment mode</label>
+          <select id="payMode" class="dp-in" onchange="togglePhone()">
+            <option ${opts.defaultMode !== "Debt" ? "selected" : ""}>Cash</option>
+            <option value="MPESA_STK">M-Pesa (STK Push)</option>
+            <option value="Mobile Money">Mobile Money</option>
+            <option value="Card/Bank">Card/Bank</option>
+            <option value="Debt" ${opts.defaultMode === "Debt" ? "selected" : ""}>Debt (Record Expense)</option>
+          </select>
+          <div id="debtExtraFields" class="${opts.defaultMode === "Debt" ? "" : "hidden"}">
+            <input id="debtCustName" class="dp-in" placeholder="Or type new debtor's name">
+            <input id="debtCustPhone" class="dp-in" placeholder="Debtor phone e.g. 07XXXXXXXX" inputmode="tel">
+          </div>
+          <input id="mpesaPhone" class="dp-in hidden" placeholder="Customer M-Pesa number e.g. 07XXXXXXXX" inputmode="tel">
+          <button id="saleBtn" class="dp-btn" onclick="checkout()">✓ Complete Sale</button>
+        </div>
+      </aside>
+    </div>`,
 
     product: id => {
       const i = id ? (getCachedInventory().find(x => x.itemId === id) || {}) : {};
