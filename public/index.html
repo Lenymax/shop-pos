@@ -468,8 +468,9 @@ async function getClerkToken() {
 
 async function api(body) {
   const token = await getClerkToken();
+  if (!token) throw new Error("Your DukaPulse session is still loading. Please retry in a moment.");
   const headers = { "Content-Type": "application/json" };
-  if (token) headers["Authorization"] = `Bearer ${token}`;
+  headers["Authorization"] = `Bearer ${token}`;
 
   const res = await fetch("/api/sync", {
     method: "POST",
@@ -629,12 +630,12 @@ async function initClerk() {
       const queue = getOfflineQueue();
       let data;
       if (queue.length > 0) {
-        const res = await fetch(API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "sync_sales", shopId: auth.shopId, ...authCreds(auth), payload: { receipts: queue } })
+        data = await api({
+          action: "sync_sales",
+          shopId: auth.shopId,
+          ...authCreds(auth),
+          payload: { receipts: queue }
         });
-        data = await res.json();
         if (syncShop !== curShop) return;
         if (data.ok) { const sent = new Set(queue.map(r => r.receiptId)); localStorage.setItem(STORAGE_KEYS.OFFLINE_QUEUE, JSON.stringify(getOfflineQueue().filter(r => !sent.has(r.receiptId)))); }
       } else {
