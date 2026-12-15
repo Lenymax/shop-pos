@@ -57,11 +57,16 @@
     .auth-box { max-width: 460px; margin: 25px auto; background: var(--bg-card); padding: 20px; border-radius: 12px; box-shadow: 0 6px 25px rgba(0,0,0,0.12); border: 1px solid var(--border-light); }
     .auth-box h2 { margin-bottom: 6px; text-align: center; }
     .auth-box p { font-size: 13px; color: var(--text-muted); text-align: center; margin-bottom: 20px; }
-    #clerkSignInMount { width: 100%; min-width: 0; display: flex; justify-content: center; }
+    #clerkAuthMount { width: 100%; min-width: 0; display: flex; justify-content: center; }
     .dp-clerk-root, .dp-clerk-card { width: 100%; max-width: 100%; min-width: 0; }
     .auth-story { display: none; }
     .auth-form-panel { min-width: 0; }
     .auth-status { color: #ef4444; font-size: 12px; margin-top: 10px; text-align: center; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 18px; border-radius: 10px; background: var(--bg-tabs); }
+    .auth-tab { padding: 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text-muted); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .auth-tab[aria-selected="true"] { background: var(--bg-card); color: var(--text-main); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .install-app { width: 100%; margin-top: 14px; padding: 11px; border: 1px solid var(--border-color); border-radius: 8px; background: transparent; color: var(--text-main); font-size: 14px; font-weight: 700; cursor: pointer; }
+    .install-app[hidden] { display: none; }
     @media(min-width: 900px) {
       body.auth-view { padding: 0; background: #080d17; }
       #loginView.auth-box {
@@ -85,7 +90,7 @@
       .auth-form-panel { width: 100%; padding: 34px 30px 28px; border: 1px solid #263346; border-radius: 24px; background: #111827; box-shadow: 0 28px 90px rgba(0,0,0,.4); }
       .auth-form-panel h2 { color: #f8fafc; font-size: 26px; text-align: left; letter-spacing: -.6px; }
       .auth-form-panel > p { color: #94a3b8; text-align: left; margin-bottom: 24px; }
-      .auth-form-panel #clerkSignInMount { max-width: 430px; margin: 0 auto; }
+      .auth-form-panel #clerkAuthMount { max-width: 430px; margin: 0 auto; }
       .auth-status { color: #fca5a5; }
     }
     .pw-wrap { position: relative; }
@@ -129,6 +134,10 @@
     .dp-page{display:none;padding:14px 14px 90px}.dp-page.active{display:block}
     .dp-card,.dp-item,.dp-stat{background:var(--bg-card);border:1px solid var(--border-light);border-radius:14px}
     .dp-card{padding:14px;margin-bottom:14px}
+    .advisor-messages{display:grid;gap:10px;max-height:42vh;overflow-y:auto;margin-bottom:12px}
+    .advisor-message{max-width:90%;padding:11px 13px;border-radius:14px;background:var(--bg-subtle);white-space:pre-wrap;overflow-wrap:anywhere}
+    .advisor-message.user{justify-self:end;background:var(--accent);color:#fff}
+    .advisor-message.assistant{justify-self:start;border:1px solid var(--border-light)}
     .dp-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
     .dp-qa button{background:var(--bg-subtle);border:1px solid var(--border-color);border-radius:12px;padding:10px 3px;font-size:20px;color:var(--text-main);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
     .dp-qa button span{font-size:11px;font-weight:600;text-align:center}.dp-qa .hot{background:#ff5722;color:#fff;border-color:#ff5722}
@@ -203,7 +212,12 @@
   <section class="auth-form-panel">
     <h2>🏪 DukaPulse</h2>
     <p>Sign in or create your shop account</p>
-    <div id="clerkSignInMount"></div>
+    <div class="auth-tabs" role="tablist" aria-label="Account access">
+      <button id="signInTab" class="auth-tab" type="button" role="tab" aria-selected="true" aria-controls="clerkAuthMount" onclick="switchAuthMode('sign-in')">Sign in</button>
+      <button id="signUpTab" class="auth-tab" type="button" role="tab" aria-selected="false" aria-controls="clerkAuthMount" onclick="switchAuthMode('sign-up')">Sign up</button>
+    </div>
+    <div id="clerkAuthMount"></div>
+    <button id="installAppButton" class="install-app" type="button" hidden onclick="installApp()">Install DukaPulse</button>
     <p id="clerkStatusMsg" class="auth-status"></p>
   </section>
 </div>
@@ -365,26 +379,46 @@ async function logoutShop() {
   }
   showView("loginView");
   if (window.Clerk) {
-    const mountEl = document.getElementById("clerkSignInMount");
-    if (mountEl) mountClerkSignIn(mountEl);
+    const mountEl = document.getElementById("clerkAuthMount");
+    if (mountEl) mountClerkAuth(mountEl, "sign-in");
   }
 }
 
-let clerkMounted = false;
+let clerkMountedMode = "";
+let selectedAuthMode = "sign-in";
 
-function mountClerkSignIn(mountEl) {
+function switchAuthMode(mode) {
+  selectedAuthMode = mode === "sign-up" ? "sign-up" : "sign-in";
+  document.getElementById("signInTab").setAttribute("aria-selected", String(selectedAuthMode === "sign-in"));
+  document.getElementById("signUpTab").setAttribute("aria-selected", String(selectedAuthMode === "sign-up"));
+  const mountEl = document.getElementById("clerkAuthMount");
+  if (mountEl && window.Clerk) mountClerkAuth(mountEl, selectedAuthMode);
+}
+
+function mountClerkAuth(mountEl, mode) {
   if (!mountEl || !window.Clerk) return;
   const statusEl = document.getElementById("clerkStatusMsg");
   try {
-    window.Clerk.mountSignIn(mountEl, {
+    if (clerkMountedMode && clerkMountedMode !== mode) {
+      if (clerkMountedMode === "sign-in") window.Clerk.unmountSignIn(mountEl);
+      else window.Clerk.unmountSignUp(mountEl);
+      clerkMountedMode = "";
+    }
+
+    const options = {
       routing: "hash",
-      withSignUp: true,
       signInFallbackRedirectUrl: window.location.origin,
       signUpFallbackRedirectUrl: window.location.origin,
       appearance: { elements: { rootBox: "dp-clerk-root", cardBox: "dp-clerk-card" } }
-    });
+    };
+    if (mode === "sign-up") {
+      window.Clerk.mountSignUp(mountEl, options);
+    } else {
+      window.Clerk.mountSignIn(mountEl, { ...options, withSignUp: false });
+    }
+    clerkMountedMode = mode;
   } catch (err) {
-    if (statusEl) statusEl.textContent = "Could not display Clerk sign-in: " + (err.message || "Unknown error");
+    if (statusEl) statusEl.textContent = "Could not display the account form: " + (err.message || "Unknown error");
   }
 }
 
@@ -402,7 +436,7 @@ async function waitForClerkScript(timeoutMs = 8000) {
 }
 
 async function initClerk() {
-  const mountEl = document.getElementById("clerkSignInMount");
+  const mountEl = document.getElementById("clerkAuthMount");
   const statusEl = document.getElementById("clerkStatusMsg");
   const scriptEl = document.getElementById("clerk-js");
   const pubKey = scriptEl ? scriptEl.getAttribute("data-clerk-publishable-key") : "";
@@ -430,7 +464,9 @@ async function initClerk() {
   const syncSessionState = async () => {
     const user = window.Clerk.user;
     if (user) {
-      clerkMounted = false;
+      if (clerkMountedMode === "sign-in") window.Clerk.unmountSignIn(mountEl);
+      else if (clerkMountedMode === "sign-up") window.Clerk.unmountSignUp(mountEl);
+      clerkMountedMode = "";
       if (statusEl) statusEl.textContent = "";
       const shopId = user.id;
       applyShopKeys(shopId);
@@ -448,10 +484,7 @@ async function initClerk() {
       if (navigator.onLine) syncWithServer();
     } else if (!getStoredAuth() || navigator.onLine) {
       showView("loginView");
-      if (mountEl && !clerkMounted) {
-        mountClerkSignIn(mountEl);
-        clerkMounted = true;
-      }
+      if (mountEl && !clerkMountedMode) mountClerkAuth(mountEl, selectedAuthMode);
     }
   };
 
@@ -661,7 +694,7 @@ async function initClerk() {
   const TITLES = {
     sale: "Record Sale", product: "Product", categories: "Categories", customers: "Customers",
     debts: "Customer Debts", expenses: "Shop Expenses", shop: "Shop Details", reports: "Reports & Analytics",
-    subscription: "Subscription", backup: "Backup & Restore", export: "Export Data",
+    advisor: "Business Advisor", subscription: "Subscription", backup: "Backup & Restore", export: "Export Data",
     bulk: "Bulk Upload", currency: "Currency", theme: "Theme"
   };
 
@@ -798,6 +831,7 @@ async function initClerk() {
       `<div class="dp-card"><b>Quick Actions</b><div class="dp-qa">
         <button class="hot" onclick="openSub('sale')">🛒<span>Record Sale</span></button>
         <button onclick="openSub('reports')">📊<span>Reports</span></button>
+        <button onclick="openSub('advisor')">🤖<span>Advisor</span></button>
         <button onclick="openSub('expenses')">💸<span>Expense</span></button>
         <button onclick="openSub('debts')">💳<span>Debts (${unpaidDebts.length})</span></button></div></div>
       <div class="dp-stats">
@@ -1276,6 +1310,7 @@ async function saveProduct(e, id) {
     });
   }
 
+  let advisorMessages = [], advisorPending = false, advisorError = "";
   const VIEWS = {
     sale: (opts = {}) => `<input id="saleSearch" class="dp-in" placeholder="🔍 Search products" oninput="renderSaleList()"><div id="saleList"></div>
       <div class="dp-card"><div class="dp-row"><span>Subtotal</span><b id="saleSub"></b></div>
@@ -1402,6 +1437,20 @@ async function saveProduct(e, id) {
       <p class="dp-small" style="color:var(--text-muted)">Based on the last 300 sales recorded on this device.</p>`;
     },
 
+    advisor: () => `<div class="dp-card"><b>Ask about your shop</b><p class="dp-small" style="margin-top:6px">Get guidance based on the last 30 days of synced sales and your current stock. Advice is informational, not a guarantee.</p></div>
+      <div id="advisorMessages" class="advisor-messages" aria-live="polite">
+        <div class="advisor-message assistant">Hi! Ask about your earnings, which products to focus on, or how to use DukaPulse.</div>
+        ${advisorMessages.map(message => `<div class="advisor-message ${message.role}">${esc(message.content)}</div>`).join("")}
+        ${advisorPending ? `<div class="advisor-message assistant">Looking at your shop summary…</div>` : ""}
+      </div>
+      <form class="dp-card dp-form" onsubmit="askAdvisor(event)">
+        <label for="advisorQuestion">Your question</label>
+        <textarea id="advisorQuestion" class="dp-in" rows="3" maxlength="1000" placeholder="For example: Which products should I restock first?" required ${advisorPending ? "disabled" : ""}></textarea>
+        <button class="dp-btn" type="submit" ${advisorPending ? "disabled" : ""}>${advisorPending ? "Thinking…" : "Ask advisor"}</button>
+        <p class="dp-small" role="status" style="color:${advisorError ? "#dc2626" : "var(--text-muted)"};margin-top:8px">${esc(advisorError || "Your question and a summary of synced sales/products go to Cloudflare Workers AI. Expenses and debt settlements are from this device only; avoid including customer details in your question.")}</p>
+      </form>
+      <button class="dp-btn alt" onclick="helpChat()">WhatsApp support</button>`,
+
     subscription: () => { const m = store(K.SHOP_META, {}), left = Math.ceil((new Date(m.expiryDate) - new Date(localDate())) / 864e5);
       return `<div class="dp-card"><b>${left >= 0 ? "✅ Active Subscription" : "⚠️ Subscription Expired"}</b><p style="margin-top:8px">Valid until <b>${esc(m.expiryDate || "--")}</b>${left >= 0 ? ` (${left} day${left === 1 ? "" : "s"} left)` : ""}</p></div><p class="dp-small" style="color:var(--text-muted)">To renew or change your plan, contact your DukaPulse provider.</p>`; },
     backup: () => `<div class="dp-card"><b>Local Backup</b><p class="dp-small" style="margin:6px 0 12px">Your products and sales already sync to your Google Sheet. This saves customers, categories, expenses, debts, settings and recent sales on this phone.</p>
@@ -1444,7 +1493,7 @@ async function saveProduct(e, id) {
   }
 
   const GOOGLE_CLIENT_ID = "";
-  const SUPPORT_WHATSAPP = "";
+  const SUPPORT_WHATSAPP = "254713178757";
   Object.assign(TITLES, { customer: "Customer", notifs: "Notification Settings", language: "Language", demo: "Demo Data" });
 
   let prevState = null, subStack = [], curTab = "home";
@@ -1479,6 +1528,10 @@ async function saveProduct(e, id) {
     $("subBody").innerHTML = VIEWS[name](arg); $("sub").classList.remove("hidden");
     if (name === "sale") { renderSaleList(); calcUI(); togglePhone(); }
     if (name === "reports") drawReportsChart();
+    if (name === "advisor") {
+      const messages = $("advisorMessages");
+      messages.scrollTop = messages.scrollHeight;
+    }
   }
   function openSub(name, arg) {
     if (!cur || cur.name !== name) { if (cur) subStack.push(cur); push("sub"); }
@@ -1584,6 +1637,62 @@ async function saveProduct(e, id) {
     window.open(`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(`Hello DukaPulse support, I need help. Shop: ${m.shopName || ""} (${m.shopId || ""})`)}`, "_blank");
   }
 
+  function advisorLocalFinancials() {
+    const cutoff = addDaysDate(-29);
+    const cashflow = getCashflow().filter(entry => entry.date >= cutoff);
+    return {
+      expenses: r2(cashflow
+        .filter(entry => entry.type === "expense")
+        .reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0)),
+      debtSettlements: r2(cashflow
+        .filter(entry => entry.type === "profit" && entry.refId && entry.refId.startsWith("DEBT-"))
+        .reduce((sum, entry) => sum + (Number(entry.amount) || 0), 0))
+    };
+  }
+
+  async function askAdvisor(event) {
+    event.preventDefault();
+    if (advisorPending) return;
+    const question = $("advisorQuestion").value.trim();
+    if (!question) return;
+    if (isDemo()) {
+      advisorError = "Exit Demo Mode to ask about your real shop data.";
+      renderSub("advisor");
+      return;
+    }
+
+    const history = advisorMessages.slice(-8).map(message => ({ ...message }));
+    advisorMessages = [...advisorMessages.slice(-15), { role: "user", content: question }];
+    advisorPending = true;
+    advisorError = "";
+    renderSub("advisor");
+
+    try {
+      const token = await getClerkToken();
+      if (!token) throw new Error("Your sign-in session has expired. Sign in again to use the advisor.");
+      const response = await fetch("/api/assistant", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({ question, history, localFinancials: advisorLocalFinancials() })
+      });
+      const data = await response.json();
+      if (data.authExpired) {
+        await logoutShop();
+        throw new Error("Your sign-in session has expired. Sign in again to use the advisor.");
+      }
+      if (!response.ok || !data.ok) throw new Error(data.error || "The advisor could not answer right now.");
+      advisorMessages.push({ role: "assistant", content: data.answer });
+    } catch (error) {
+      advisorError = error.message || "Could not reach the business advisor. Please try again.";
+    } finally {
+      advisorPending = false;
+      if (cur && cur.name === "advisor") renderSub("advisor");
+    }
+  }
+
   let gTok = "", gExp = 0;
   const gLoad = () => new Promise((ok, no) => { if (window.google && google.accounts) return ok(); const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.onload = ok; s.onerror = () => no(new Error("Could not load Google sign-in.")); document.head.appendChild(s); });
   async function gAuth() {
@@ -1656,7 +1765,7 @@ async function saveProduct(e, id) {
       <div class="dp-card"><b>Backup File</b><p class="dp-small" style="margin:6px 0 12px">Save to or restore from a file on this phone.</p><button class="dp-btn alt" onclick="exportBackup()">⬆ Download Backup File</button><input id="restoreFile" type="file" accept=".json" class="dp-in"><button class="dp-btn" onclick="restoreBackup()">⬇ Restore From File</button></div>`; };
 
   const SW = {"Home":"Mwanzo","Sales":"Mauzo","Inventory":"Bidhaa","Settings":"Mipangilio","Quick Actions":"Vitendo vya Haraka","Add Category":"Ongeza Kundi","Add Product":"Ongeza Bidhaa","Record Sale":"Rekodi Mauzo","Record a Sale":"Rekodi Mauzo","Today's Sales":"Mauzo ya Leo","Today's Expenses":"Matumizi ya Leo","Low Stock Items":"Bidhaa Zinazoisha","Total Products":"Jumla ya Bidhaa","Unsynced Sales":"Mauzo Yasiyosawazishwa","Low Stock":"Bidhaa Zinazoisha","Recent Sales":"Mauzo ya Karibuni","View All":"Tazama Zote","No sales recorded yet":"Hakuna mauzo yaliyorekodiwa","No sales recorded today":"Hakuna mauzo leo","No products found":"Hakuna bidhaa","All Categories":"Makundi Yote","Business":"Biashara","App Settings":"Mipangilio ya Programu","About":"Kuhusu","Shop Details":"Maelezo ya Duka","Customers":"Wateja","Categories":"Makundi","Reports & Analytics":"Ripoti na Uchambuzi","Subscription":"Usajili","Backup & Restore":"Hifadhi na Rejesha","Export Data":"Hamisha Data","Bulk Upload Products":"Pakia Bidhaa Nyingi","Demo Data":"Data ya Majaribio","Currency":"Sarafu","Language":"Lugha","Theme":"Mandhari","Notification Settings":"Mipangilio ya Arifa","Track Inventory":"Fuatilia Bidhaa","Biometric Lock":"Kufuli ya Alama za Mwili","Help chat":"Mazungumzo ya Msaada","App Version":"Toleo la Programu","Log Out":"Toka","ON":"WASHA","OFF":"ZIMA","Search products":"Tafuta bidhaa","Subtotal":"Jumla ndogo","Discount":"Punguzo","Total":"Jumla","Complete Sale":"Kamilisha Mauzo","Walk-in Customer":"Mteja wa Kawaida","Cash":"Pesa Taslimu","Mobile Money":"Pesa za Simu","Card/Bank":"Kadi/Benki","Add Customer":"Ongeza Mteja","No customers yet":"Hakuna wateja bado","Total spent":"Jumla aliyotumia","Purchase History":"Historia ya Manunuzi","No purchases yet":"Hakuna manunuzi bado","Product Name":"Jina la Bidhaa","Category":"Kundi","Cost Price":"Bei ya Kununua","Selling Price":"Bei ya Kuuza","Stock Quantity":"Idadi ya Stoo","Min Stock Alert":"Kiwango cha Tahadhari","Save":"Hifadhi","Edit":"Hariri","Restock":"Ongeza Stoo","Delete":"Futa","Today":"Leo","This Week":"Wiki Hii","This Month":"Mwezi Huu","This Quarter":"Robo Mwaka","Total Revenue":"Mapato Jumla","Total Orders":"Jumla ya Oda","Avg Order Value":"Wastani wa Oda","Profit":"Faida","Inventory Value":"Thamani ya Stoo","Payment Summary":"Muhtasari wa Malipo","Top Selling Products":"Bidhaa Zinazouzwa Zaidi","No sales":"Hakuna mauzo","Owner Name":"Jina la Mmiliki","Phone Number":"Namba ya Simu","Address":"Anwani","Shop Name":"Jina la Duka","Update Shop":"Sasisha Duka","Active Subscription":"Usajili Unaoendelea","Cloud Status":"Hali ya Wingu","Sign in with Google":"Ingia na Google","Disconnect":"Tenganisha","Manual Backup":"Hifadhi ya Mkono","Backup Now":"Hifadhi Sasa","Automatic Backup":"Hifadhi ya Kiotomatiki","Backup Disabled":"Hifadhi Imezimwa","Download Sample CSV":"Pakua CSV ya Mfano","Upload CSV File":"Pakia Faili ya CSV","Enable Notifications":"Washa Arifa","Notification Categories":"Aina za Arifa","Low Stock Alerts":"Tahadhari za Bidhaa Kuisha","Daily Summary":"Muhtasari wa Kila Siku","Closing time":"Muda wa Kufunga","Light":"Mwanga","Dark":"Giza","System Default":"Chaguo-msingi la Simu","Demo Mode":"Hali ya Majaribio","Load Demo Data":"Pakia Data ya Majaribio","Exit Demo Mode":"Toka Hali ya Majaribio","Sign in with your Shop Username (or ID) and Password":"Ingia kwa Jina la Mtumiaji (au ID) na Nenosiri","Username or Shop ID":"Jina la Mtumiaji au ID ya Duka","Unlock POS":"Fungua","Show":"Onyesha","Hide":"Ficha","Print Receipt":"Chapisha Risiti","Done / Next Sale":"Imekamilika / Mauzo Yanayofuata","Cancel":"Ghairi","Check Payment Now":"Angalia Malipo Sasa","Waiting for Customer PIN...":"Inasubiri PIN ya Mteja...","DukaPulse Locked":"DukaPulse Imefungwa","Unlock":"Fungua","English":"Kiingereza","Kiswahili":"Kiswahili"};
-  Object.assign(SW, {"DukaPulse Account Backup":"Hifadhi ya Akaunti ya DukaPulse","Restore From Account":"Rejesha Kutoka Akaunti","No backup yet":"Hakuna hifadhi bado","Backup File":"Faili ya Hifadhi","Download Backup File":"Pakua Faili ya Hifadhi","Restore From File":"Rejesha Kutoka Faili","Customer Debts":"Madeni ya Wateja","Shop Expenses":"Matumizi ya Duka","Expense":"Matumizi","Reports":"Ripoti","Debts":"Madeni","Product":"Bidhaa"});
+  Object.assign(SW, {"DukaPulse Account Backup":"Hifadhi ya Akaunti ya DukaPulse","Restore From Account":"Rejesha Kutoka Akaunti","No backup yet":"Hakuna hifadhi bado","Backup File":"Faili ya Hifadhi","Download Backup File":"Pakua Faili ya Hifadhi","Restore From File":"Rejesha Kutoka Faili","Customer Debts":"Madeni ya Wateja","Shop Expenses":"Matumizi ya Duka","Expense":"Matumizi","Reports":"Ripoti","Debts":"Madeni","Product":"Bidhaa","Business Advisor":"Mshauri wa Biashara","Advisor":"Mshauri","WhatsApp Support":"Msaada wa WhatsApp","WhatsApp support":"Msaada wa WhatsApp","Ask about your shop":"Uliza kuhusu duka lako","Your question":"Swali lako","Ask advisor":"Uliza mshauri","Thinking…":"Nafikiria…","Hi! Ask about your earnings, which products to focus on, or how to use DukaPulse.":"Habari! Uliza kuhusu mapato, bidhaa za kuzingatia, au jinsi ya kutumia DukaPulse."});
   const LANGS = { en: {}, sw: SW }, i18nDone = new WeakMap(), i18nOrig = new WeakMap();
   function trNode(n) {
     const lang = settings().lang || "en", cur_ = n.nodeValue;
@@ -1685,7 +1794,7 @@ async function saveProduct(e, id) {
       <h3>App Settings</h3><div class="dp-card" style="padding:0">
       ${row("💱", "Currency", esc(s.currency), "openSub('currency')")}${row("🌐", "Language", s.lang === "sw" ? "Kiswahili" : "English", "openSub('language')")}${row("🎨", "Theme", esc(s.theme), "openSub('theme')")}
       ${row("🔔", "Notification Settings", n.on ? "ON" : "OFF", "openSub('notifs')")}${row("📦", "Track Inventory", s.track ? "ON" : "OFF", "setOpt('track',!settings().track)")}${row("🔐", "Biometric Lock", bioOn() ? "ON" : "OFF", "setBio(" + !bioOn() + ")")}</div>
-      <h3>About</h3><div class="dp-card" style="padding:0">${row("💬", "Help chat", "", "helpChat()")}${row("ℹ️", "App Version", "DukaPulse 2.3", "")}${row("🚪", "Log Out", "", "if(confirm('Log out of this shop?'))logoutShop()")}</div>`;
+      <h3>About</h3><div class="dp-card" style="padding:0">${row("🤖", "Business Advisor", "", "openSub('advisor')")}${row("💬", "WhatsApp Support", "", "helpChat()")}${row("ℹ️", "App Version", "DukaPulse 2.3", "")}${row("🚪", "Log Out", "", "if(confirm('Log out of this shop?'))logoutShop()")}</div>`;
   }
   setInterval(() => { dailyCheck(); autoBackupMaybe(); }, 3e5);
 
@@ -1719,6 +1828,24 @@ async function saveProduct(e, id) {
   window.addEventListener("offline", updateNetworkUI);
   window.addEventListener("resize", () => { drawCashflowBarGraph(); if (cur && cur.name === "reports") drawReportsChart(); });
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
+  let installPromptEvent = null;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPromptEvent = event;
+    document.getElementById("installAppButton").hidden = false;
+  });
+  window.addEventListener("appinstalled", () => {
+    installPromptEvent = null;
+    document.getElementById("installAppButton").hidden = true;
+  });
+  async function installApp() {
+    if (!installPromptEvent) return;
+    installPromptEvent.prompt();
+    const choice = await installPromptEvent.userChoice;
+    installPromptEvent = null;
+    if (choice.outcome === "accepted") document.getElementById("installAppButton").hidden = true;
+  }
+  window.installApp = installApp;
 document.addEventListener("DOMContentLoaded", async () => {
   applyTheme();
   document.documentElement.lang = settings().lang || "en";
