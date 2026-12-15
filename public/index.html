@@ -144,7 +144,7 @@
   async
   crossorigin="anonymous"
   data-clerk-publishable-key="pk_test_ZmFtb3VzLWNveW90ZS01NTAwLmNsZXJrLmFjY291bnRzLmRldiQ"
-  src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@latest/dist/clerk.browser.js"
+  src="https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.50.4/dist/clerk.browser.js"
 ></script>
 </head>
 <body>
@@ -154,17 +154,6 @@
   <p>Sign in or create your shop account</p>
   <div id="clerkSignInMount"></div>
   <p id="clerkStatusMsg" style="color:#ef4444;font-size:12px;margin-top:10px;text-align:center;"></p>
-</div>
-    <div style="margin-bottom:16px;">
-      <label>Password (Letters, Numbers & Symbols)</label>
-      <div class="pw-wrap">
-        <input type="password" id="loginPin" placeholder="Enter your password" autocomplete="current-password" required>
-        <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('loginPin', this)">Show</button>
-      </div>
-    </div>
-    <button type="submit" id="loginBtn" class="btn">Unlock POS</button>
-    <p id="loginError" style="color:#ef4444; margin-top:12px; font-weight:600;"></p>
-  </form>
 </div>
 
 <div id="lockedView" class="container hidden">
@@ -325,11 +314,26 @@ async function logoutShop() {
   showView("loginView");
   if (window.Clerk) {
     const mountEl = document.getElementById("clerkSignInMount");
-    if (mountEl) window.Clerk.mountSignIn(mountEl);
+    if (mountEl) mountClerkSignIn(mountEl);
   }
 }
 
 let clerkMounted = false;
+
+function mountClerkSignIn(mountEl) {
+  if (!mountEl || !window.Clerk) return;
+  const statusEl = document.getElementById("clerkStatusMsg");
+  try {
+    window.Clerk.mountSignIn(mountEl, {
+      routing: "hash",
+      withSignUp: true,
+      signInFallbackRedirectUrl: window.location.origin,
+      signUpFallbackRedirectUrl: window.location.origin
+    });
+  } catch (err) {
+    if (statusEl) statusEl.textContent = "Could not display Clerk sign-in: " + (err.message || "Unknown error");
+  }
+}
 
 async function waitForClerkScript(timeoutMs = 8000) {
   if (window.Clerk) return true;
@@ -390,7 +394,7 @@ async function initClerk() {
     } else if (!getStoredAuth() || navigator.onLine) {
       showView("loginView");
       if (mountEl && !clerkMounted) {
-        window.Clerk.mountSignIn(mountEl, { routing: "hash", withSignUp: true });
+        mountClerkSignIn(mountEl);
         clerkMounted = true;
       }
     }
@@ -443,7 +447,7 @@ async function initClerk() {
 
       if (syncShop !== curShop) return;
       if (!data.ok) {
-        if (data.authExpired) { logoutShop(); document.getElementById("loginError").textContent = "Session expired. Please sign in again."; return; }
+        if (data.authExpired) { logoutShop(); document.getElementById("clerkStatusMsg").textContent = "Session expired. Please sign in again."; return; }
         if (data.locked) { document.getElementById("lockReasonText").textContent = data.error; showView("lockedView"); }
         return;
       }
